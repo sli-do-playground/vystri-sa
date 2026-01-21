@@ -21,3 +21,4 @@ Sample controls show by default. Add `?no-controls` to hide them.
 
 ## Eyes API
 See `docs/EYES_API.md` for the internal command bus and examples.
+Shared contracts live in `docs/CONTRACTS.md`.
