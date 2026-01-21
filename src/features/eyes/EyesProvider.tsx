@@ -1,0 +1,191 @@
+import {
+  createContext,
+  useContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
+import { eyesBus } from './eyesBus'
+import type { EyesCommand, EyesMood, EyesPoint, EyesState } from './types'
+import { speak } from '../../services/voice'
+
+type EyesActions = {
+  setMood: (mood: EyesMood) => void
+  lookAt: (point: EyesPoint) => void
+  track: (point: EyesPoint) => void
+  focus: (point: EyesPoint) => void
+  speak: (text: string) => void
+  reset: () => void
+}
+
+type EyesContextValue = {
+  state: EyesState
+  actions: EyesActions
+  dispatch: (command: EyesCommand) => void
+}
+
+const EyesContext = createContext<EyesContextValue | null>(null)
+
+const AUTO_MOVE_MS = 4200
+const AUTO_RESUME_MS = 9000
+const SPEECH_TTL_MS = 5200
+
+const clamp = (value: number) => Math.min(1, Math.max(0, value))
+const clampPoint = (point: EyesPoint): EyesPoint => ({
+  x: clamp(point.x),
+  y: clamp(point.y),
+})
+
+const randomPoint = (): EyesPoint => ({
+  x: Math.random(),
+  y: Math.random(),
+})
+
+const createDefaultState = (): EyesState => ({
+  mood: 'calm',
+  track: { x: 0.5, y: 0.5 },
+  lookAt: null,
+  speech: null,
+  auto: true,
+})
+
+export const EyesProvider = ({ children }: { children: ReactNode }) => {
+  const [state, setState] = useState<EyesState>(() => createDefaultState())
+  const autoTimerRef = useRef<number | null>(null)
+  const speechTimerRef = useRef<number | null>(null)
+
+  const scheduleAutoResume = useCallback(() => {
+    if (autoTimerRef.current) {
+      window.clearTimeout(autoTimerRef.current)
+    }
+    autoTimerRef.current = window.setTimeout(() => {
+      setState((prev) => ({ ...prev, auto: true }))
+    }, AUTO_RESUME_MS)
+  }, [])
+
+  const scheduleSpeechClear = useCallback(() => {
+    if (speechTimerRef.current) {
+      window.clearTimeout(speechTimerRef.current)
+    }
+    speechTimerRef.current = window.setTimeout(() => {
+      setState((prev) => ({ ...prev, speech: null }))
+    }, SPEECH_TTL_MS)
+  }, [])
+
+  const dispatch = useCallback(
+    (command: EyesCommand) => {
+      const disableAuto =
+        command.type === 'look' ||
+        command.type === 'track' ||
+        command.type === 'focus'
+
+      if (disableAuto) {
+        scheduleAutoResume()
+      }
+
+      setState((prev) => {
+        const next: EyesState = { ...prev }
+
+        if (disableAuto) {
+          next.auto = false
+        }
+
+        switch (command.type) {
+          case 'mood':
+            next.mood = command.mood
+            return next
+          case 'look':
+            next.lookAt = clampPoint(command.point)
+            return next
+          case 'track':
+            next.track = clampPoint(command.point)
+            return next
+          case 'focus': {
+            const point = clampPoint(command.point)
+            next.track = point
+            next.lookAt = point
+            return next
+          }
+          case 'speak':
+            next.speech = { text: command.text, at: Date.now() }
+            return next
+          case 'reset':
+            return createDefaultState()
+          default:
+            return next
+        }
+      })
+
+      if (command.type === 'speak') {
+        speak(command.text)
+        scheduleSpeechClear()
+      }
+    },
+    [scheduleAutoResume, scheduleSpeechClear],
+  )
+
+  useEffect(() => {
+    const unsubscribe = eyesBus.subscribe(dispatch)
+    return () => {
+      unsubscribe()
+    }
+  }, [dispatch])
+
+  useEffect(() => {
+    if (!state.auto) {
+      return undefined
+    }
+
+    const interval = window.setInterval(() => {
+      setState((prev) => ({
+        ...prev,
+        track: randomPoint(),
+        lookAt: Math.random() > 0.3 ? randomPoint() : prev.lookAt,
+      }))
+    }, AUTO_MOVE_MS)
+
+    return () => window.clearInterval(interval)
+  }, [state.auto])
+
+  useEffect(() => {
+    return () => {
+      if (autoTimerRef.current) {
+        window.clearTimeout(autoTimerRef.current)
+      }
+      if (speechTimerRef.current) {
+        window.clearTimeout(speechTimerRef.current)
+      }
+    }
+  }, [])
+
+  const actions = useMemo<EyesActions>(
+    () => ({
+      setMood: (mood) => dispatch({ type: 'mood', mood }),
+      lookAt: (point) => dispatch({ type: 'look', point }),
+      track: (point) => dispatch({ type: 'track', point }),
+      focus: (point) => dispatch({ type: 'focus', point }),
+      speak: (text) => dispatch({ type: 'speak', text }),
+      reset: () => dispatch({ type: 'reset' }),
+    }),
+    [dispatch],
+  )
+
+  const value = useMemo(
+    () => ({ state, actions, dispatch }),
+    [actions, dispatch, state],
+  )
+
+  return <EyesContext.Provider value={value}>{children}</EyesContext.Provider>
+}
+
+export const useEyes = () => {
+  const context = EyesContext
+  const value = useContext(context)
+  if (!value) {
+    throw new Error('useEyes must be used within EyesProvider')
+  }
+  return value
+}
