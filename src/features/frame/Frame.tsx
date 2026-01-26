@@ -1,8 +1,13 @@
 import { useRef, type PropsWithChildren } from 'react'
-import { Eyes } from '../eyes/Eyes'
+import { PersonEyesContainer } from '../eyes/PersonEyesContainer'
 import { useEyes } from '../eyes/EyesProvider'
+import type { TrackedPerson } from '../camera/types'
 
-export const Frame = ({ children }: PropsWithChildren) => {
+interface FrameProps extends PropsWithChildren {
+  trackedPeople?: TrackedPerson[]
+}
+
+export const Frame = ({ children, trackedPeople = [] }: FrameProps) => {
   const frameRef = useRef<HTMLDivElement>(null)
   const { state } = useEyes()
 
@@ -11,7 +16,7 @@ export const Frame = ({ children }: PropsWithChildren) => {
       <div className="frame__bezel">
         <div className="frame__inner">{children}</div>
       </div>
-      <Eyes frameRef={frameRef} />
+      <PersonEyesContainer trackedPeople={trackedPeople} frameRef={frameRef} />
       <div className="frame__flames" aria-hidden="true">
         <span />
         <span />

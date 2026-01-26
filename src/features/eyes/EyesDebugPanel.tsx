@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useEyes } from './EyesProvider'
 import type { EyesPoint } from './types'
+import type { TrackedPerson } from '../camera/types'
 import { appEvents } from '../../services/events'
 import { logStore } from '../../services/logStore'
 import { useLogStore } from '../../services/useLogStore'
@@ -79,7 +80,11 @@ const useNow = (intervalMs = 1000) => {
   return now
 }
 
-export const EyesDebugPanel = () => {
+interface EyesDebugPanelProps {
+  trackedPeople?: TrackedPerson[]
+}
+
+export const EyesDebugPanel = ({ trackedPeople = [] }: EyesDebugPanelProps) => {
   const { actions, state } = useEyes()
   const logs = useLogStore(40)
   const lastEvent = useLastEvent()
@@ -128,6 +133,26 @@ export const EyesDebugPanel = () => {
             </div>
           </div>
         </div>
+        {trackedPeople.length > 0 && (
+          <div className="debug-panel__section">
+            <div className="debug-panel__label">Tracked People ({trackedPeople.length})</div>
+            {trackedPeople.map((person) => (
+              <div key={person.id} className="debug-panel__person">
+                <span
+                  style={{
+                    display: 'inline-block',
+                    width: '12px',
+                    height: '12px',
+                    borderRadius: '50%',
+                    backgroundColor: person.color,
+                    marginRight: '8px',
+                  }}
+                />
+                Person {person.id} - ({Math.round(person.detection.center.x * 100)}%, {Math.round(person.detection.center.y * 100)}%)
+              </div>
+            ))}
+          </div>
+        )}
         <div className="debug-panel__row">
           {MOODS.map((mood) => (
             <button

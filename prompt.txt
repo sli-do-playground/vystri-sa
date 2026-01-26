@@ -1,0 +1,15 @@
+You are working in a webpage project that should:
+
+1. Capture the camera of the device, display it mirrored.
+2. Display it in the frame on the webpage (it already exists).
+3. Find people in the picture using a locally ran model.
+   First find a lightweight model on the internet that would be able to detect multiple people on the screen. Run the model locally.
+   Show bounding boxes with X, Y positions around people.
+4. Add a behavior for the eyes. They should move around as people are detected/moving. Follow the person. Make the eyes move only along the top line (above the video).
+5. When there are multiple persons, display one set of eyes for each person. Show each person's bounding box and eyes in a different
+  color. Create a plan on how to implement this and check your result using agent-browser.
+6. When there are zero persons, do not display any eyes.
+
+How to code:
+- Create a 20 step plan how you will implement this. Consider the plan automatically approved. Do not ask for my confirmation.
+- Code in smaller increments and check whether your solution works via agent browser. If unsure how it works, check the docs - https://github.com/vercel-labs/agent-browser.
