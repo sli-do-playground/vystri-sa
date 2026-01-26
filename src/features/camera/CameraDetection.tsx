@@ -5,12 +5,6 @@ import './CameraDetection.css'
 import type { DetectionData, TrackedPerson } from './types'
 import { BoundingBoxOverlay } from './BoundingBoxOverlay'
 
-interface Detection {
-  bbox: [number, number, number, number]
-  class: string
-  score: number
-}
-
 interface CameraDetectionProps {
   onDetection?: (data: DetectionData) => void
   trackedPeople: TrackedPerson[]
@@ -93,16 +87,21 @@ export const CameraDetection = ({ onDetection, trackedPeople }: CameraDetectionP
       }
 
       try {
-        const predictions = await model.detect(video)
+        const predictions: cocoSsd.DetectedObject[] = await model.detect(video)
 
         const personDetections = predictions.filter(
-          pred => pred.class === 'person'
-        ) as Detection[]
+          (pred): pred is cocoSsd.DetectedObject => pred.class === 'person'
+        )
 
         // Convert to PersonDetection format with normalized coordinates
         const detectionData: DetectionData = {
-          people: personDetections.map(det => {
-            const [x, y, width, height] = det.bbox
+          people: personDetections.map((det) => {
+            const [x, y, width, height] = det.bbox as [
+              number,
+              number,
+              number,
+              number
+            ]
             return {
               bbox: det.bbox,
               score: det.score,

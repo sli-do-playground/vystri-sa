@@ -11,7 +11,7 @@ type Position = {
 }
 
 // Keep aligned with --frame-thickness in App.css
-const EDGE_PADDING = 36
+const EDGE_PADDING = 42
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value))
@@ -35,7 +35,7 @@ export const projectToTopBorder = (target: EyesPoint, size: Size): Position => {
   // Always position at top edge
   return {
     x: clamp(x, EDGE_PADDING, size.width - EDGE_PADDING),
-    y: EDGE_PADDING,
+    y: 0,
   }
 }
 

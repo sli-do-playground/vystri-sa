@@ -1,4 +1,5 @@
 import type { RefObject } from 'react'
+import { Eyes } from './Eyes'
 import { PersonEyes } from './PersonEyes'
 import type { TrackedPerson } from '../camera/types'
 
@@ -12,6 +13,10 @@ interface PersonEyesContainerProps {
  * Shares a single frameRef across all instances for efficient rendering.
  */
 export const PersonEyesContainer = ({ trackedPeople, frameRef }: PersonEyesContainerProps) => {
+  if (trackedPeople.length === 0) {
+    return <Eyes frameRef={frameRef} />
+  }
+
   return (
     <>
       {trackedPeople.map((person) => (

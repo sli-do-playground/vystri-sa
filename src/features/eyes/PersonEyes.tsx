@@ -14,7 +14,7 @@ type PersonEyesProps = {
   personId: number
 }
 
-const PUPIL_RANGE = 8
+const PUPIL_RANGE = 5
 
 /**
  * Simplified eyes component for individual person tracking.
@@ -48,7 +48,7 @@ const PersonEyesComponent = ({ trackPoint, color, frameRef, personId }: PersonEy
 
   const anchor = useMemo(() => {
     if (!size.width || !size.height) {
-      return { x: 36, y: 36 }
+      return { x: 0, y: 0 }
     }
     return projectToTopBorder(trackPoint, size)
   }, [trackPoint, size])
@@ -71,16 +71,16 @@ const PersonEyesComponent = ({ trackPoint, color, frameRef, personId }: PersonEy
   return (
     <div className="person-eyes" style={style} data-person-id={personId} aria-hidden="true">
       <div className="eye">
-        <div className="eye__white">
-          <div className="eye__pupil" />
-          <div className="eye__shine" />
-        </div>
+        <div className="eye__brow" />
+        <div className="eye__iris" />
+        <div className="eye__line" />
+        <div className="eye__lid" />
       </div>
       <div className="eye eye--right">
-        <div className="eye__white">
-          <div className="eye__pupil" />
-          <div className="eye__shine" />
-        </div>
+        <div className="eye__brow" />
+        <div className="eye__iris" />
+        <div className="eye__line" />
+        <div className="eye__lid" />
       </div>
     </div>
   )
