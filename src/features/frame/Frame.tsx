@@ -222,8 +222,9 @@ export const Frame = ({
       return
     }
 
-    const targetEye =
+    const preferredEye: Rect | null =
       bestCurrentOverlap >= bestBaseOverlap ? bestCurrentEye : bestBaseEye
+    const targetEye = preferredEye ?? bestCurrentEye ?? bestBaseEye
 
     if (!targetEye) {
       lockRef.current = { active: false, side: null, target: { x: 0, y: 0 } }
@@ -231,15 +232,16 @@ export const Frame = ({
       return
     }
 
+    const resolvedEye = targetEye as Rect
     const baseCenterX = (baseMenuRect.left + baseMenuRect.right) / 2
-    const eyeCenterX = (targetEye.left + targetEye.right) / 2
+    const eyeCenterX = (resolvedEye.left + resolvedEye.right) / 2
 
     if (!lockRef.current.active) {
       const side: MenuSide = eyeCenterX <= baseCenterX ? 'right' : 'left'
       lockRef.current = {
         active: true,
         side,
-        target: computeTargetShift(side, targetEye, baseMenuRect, frameRect),
+        target: computeTargetShift(side, resolvedEye, baseMenuRect, frameRect),
       }
     } else if (currentRatio >= OVERLAP_REEVAL_RATIO) {
       const side =
@@ -247,7 +249,7 @@ export const Frame = ({
       lockRef.current = {
         active: true,
         side,
-        target: computeTargetShift(side, targetEye, baseMenuRect, frameRect),
+        target: computeTargetShift(side, resolvedEye, baseMenuRect, frameRect),
       }
     }
 
