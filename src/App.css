@@ -112,6 +112,61 @@
   place-items: center;
 }
 
+.frame__menu {
+  position: absolute;
+  top: calc(var(--frame-thickness) * 0.04);
+  left: 50%;
+  right: auto;
+  transform: translate(
+    calc(-50% + var(--menu-shift-x, 0px)),
+    calc(-35% + var(--menu-shift-y, 0px))
+  );
+  max-width: calc(100% - var(--frame-thickness) * 2);
+  z-index: 1;
+  pointer-events: none;
+  transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.frame__menu-inner {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.22rem 0.38rem;
+  border-radius: 999px;
+  background: rgba(255, 248, 240, 0.72);
+  border: 1px solid rgba(73, 49, 31, 0.25);
+  box-shadow: 0 10px 22px rgba(44, 35, 29, 0.16);
+  backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.frame__menu-label {
+  font-size: 0.5rem;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: rgba(62, 45, 31, 0.75);
+  padding-left: 0.3rem;
+}
+
+.frame__menu-options {
+  margin-left: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.28rem;
+}
+
+.frame__menu-options button {
+  padding: 0.16rem 0.5rem;
+  font-size: 0.66rem;
+  background: rgba(255, 242, 230, 0.9);
+}
+
+.frame__menu-options button.is-active {
+  background: var(--accent);
+  color: #fef8ee;
+}
+
 .stage__placeholder {
   text-align: center;
   max-width: 640px;
@@ -156,6 +211,7 @@
 .eyes,
 .person-eyes {
   position: absolute;
+  z-index: 3;
   display: flex;
   gap: var(--eyes-gap);
   align-items: center;
