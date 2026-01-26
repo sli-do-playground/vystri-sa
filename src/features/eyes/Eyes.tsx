@@ -11,9 +11,9 @@ type EyesProps = {
   frameRef: RefObject<HTMLDivElement | null>
 }
 
-// Keep this aligned with --frame-thickness in App.css.
-const EDGE_PADDING = 36
-const PUPIL_RANGE = 8
+// Keep this aligned with the frame sizing tokens in App.css.
+const EDGE_PADDING = 42
+const PUPIL_RANGE = 5
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value))
@@ -23,46 +23,13 @@ const clampPoint = (point: EyesPoint) => ({
   y: clamp(point.y, 0, 1),
 })
 
-const projectToBorder = (target: EyesPoint, size: Size) => {
+const projectToTopEdge = (target: EyesPoint, size: Size) => {
   const safeTarget = clampPoint(target)
   const x = safeTarget.x * size.width
-  const y = safeTarget.y * size.height
 
-  const distances = {
-    top: y,
-    bottom: size.height - y,
-    left: x,
-    right: size.width - x,
-  }
-
-  const nearestEdge = (Object.keys(distances) as Array<keyof typeof distances>).reduce(
-    (closest, edge) => (distances[edge] < distances[closest] ? edge : closest),
-    'top',
-  )
-
-  switch (nearestEdge) {
-    case 'top':
-      return {
-        x: clamp(x, EDGE_PADDING, size.width - EDGE_PADDING),
-        y: EDGE_PADDING,
-      }
-    case 'bottom':
-      return {
-        x: clamp(x, EDGE_PADDING, size.width - EDGE_PADDING),
-        y: size.height - EDGE_PADDING,
-      }
-    case 'left':
-      return {
-        x: EDGE_PADDING,
-        y: clamp(y, EDGE_PADDING, size.height - EDGE_PADDING),
-      }
-    case 'right':
-      return {
-        x: size.width - EDGE_PADDING,
-        y: clamp(y, EDGE_PADDING, size.height - EDGE_PADDING),
-      }
-    default:
-      return { x: EDGE_PADDING, y: EDGE_PADDING }
+  return {
+    x: clamp(x, EDGE_PADDING, size.width - EDGE_PADDING),
+    y: 0,
   }
 }
 
@@ -112,7 +79,7 @@ export const Eyes = ({ frameRef }: EyesProps) => {
     if (!size.width || !size.height) {
       return { x: EDGE_PADDING, y: EDGE_PADDING }
     }
-    return projectToBorder(state.track, size)
+    return projectToTopEdge(state.track, size)
   }, [state.track, size])
 
   const gazePoint = state.lookAt ?? state.track
@@ -133,20 +100,24 @@ export const Eyes = ({ frameRef }: EyesProps) => {
     } as CSSProperties
 
   return (
-    <div className="eyes" style={style} data-mood={state.mood} aria-hidden="true">
+    <div
+      className="eyes"
+      style={style}
+      data-mood={state.mood}
+      data-expression={state.expression}
+      aria-hidden="true"
+    >
       <div className="eye">
+        <div className="eye__brow" />
+        <div className="eye__iris" />
+        <div className="eye__line" />
         <div className="eye__lid" />
-        <div className="eye__white">
-          <div className="eye__pupil" />
-          <div className="eye__shine" />
-        </div>
       </div>
       <div className="eye eye--right">
+        <div className="eye__brow" />
+        <div className="eye__iris" />
+        <div className="eye__line" />
         <div className="eye__lid" />
-        <div className="eye__white">
-          <div className="eye__pupil" />
-          <div className="eye__shine" />
-        </div>
       </div>
     </div>
   )

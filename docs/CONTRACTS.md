@@ -33,3 +33,10 @@ You can drive the eyes in three ways:
 - `eyesBus.emit(...)` for low-level commands (see `docs/EYES_API.md`).
 - `eyesScenes.*` for higher-level sequences (preferred).
 - `appEvents.emit(...)` to let the eyes reactor translate vision events.
+
+Eyes support expression presets (emoticon-style) alongside moods. See
+`docs/EYES_API.md` for available expressions.
+
+## Design reference
+Visual north star for the frame + eyes lives in `docs/DESIGN.md` with the
+reference image at `docs/assets/eyes.png`.

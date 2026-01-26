@@ -9,6 +9,21 @@ import { useSceneStore } from './useSceneStore'
 
 const MOODS = ['calm', 'happy', 'alert', 'sleepy', 'angry'] as const
 
+const EXPRESSIONS = [
+  { key: 'neutral', label: ':|' },
+  { key: 'happy', label: ':)' },
+  { key: 'sad', label: ':(' },
+  { key: 'excited', label: ':D' },
+  { key: 'angry', label: '>:(' },
+  { key: 'surprised', label: ':O' },
+  { key: 'wide', label: 'O_O' },
+  { key: 'squint', label: '^^' },
+  { key: 'sleepy', label: '-_-' },
+  { key: 'curious', label: 'o_O' },
+  { key: 'confused', label: '?_?' },
+  { key: 'focus', label: '•_•' },
+] as const
+
 const targets: Array<{ label: string; point: EyesPoint }> = [
   { label: 'Center', point: { x: 0.5, y: 0.5 } },
   { label: 'Left', point: { x: 0.08, y: 0.5 } },
@@ -90,6 +105,10 @@ export const EyesDebugPanel = () => {
             <strong>{state.mood}</strong>
           </div>
           <div>
+            <span>Expression:</span>
+            <strong>{state.expression}</strong>
+          </div>
+          <div>
             <span>Auto:</span>
             <strong>{state.auto ? 'on' : 'off'}</strong>
           </div>
@@ -116,6 +135,18 @@ export const EyesDebugPanel = () => {
             onClick={() => actions.setMood(mood)}
           >
             {mood}
+          </button>
+        ))}
+      </div>
+      <div className="debug-panel__row">
+        {EXPRESSIONS.map((expression) => (
+          <button
+            key={expression.key}
+            type="button"
+            className={expression.key === state.expression ? 'is-active' : ''}
+            onClick={() => actions.setExpression(expression.key)}
+          >
+            {expression.label}
           </button>
         ))}
       </div>

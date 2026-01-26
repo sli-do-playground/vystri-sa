@@ -1,0 +1,158 @@
+# Eyes Worklist
+
+North-star reference: `docs/assets/eyes.png`.
+Keep this image visible while tuning the eyes and tab styling.
+
+## Phase 1: 100 tasks
+- [x] 01. Define `--iris-fill` token in `src/index.css`.
+- [x] 02. Define `--iris-border` token in `src/index.css`.
+- [x] 03. Define `--eye-outline` token in `src/index.css`.
+- [x] 04. Add `--eyes-tab-overhang` token in `src/App.css`.
+- [x] 05. Add `--eyes-tab-radius` token in `src/App.css`.
+- [x] 06. Add `--eye-size` token in `src/App.css`.
+- [x] 07. Add `--iris-size` token in `src/App.css`.
+- [x] 08. Add `--iris-radius` token in `src/App.css`.
+- [x] 09. Add `--iris-offset-y` token in `src/App.css`.
+- [x] 10. Add `--brow-width` token in `src/App.css`.
+- [x] 11. Add `--brow-height` token in `src/App.css`.
+- [x] 12. Add `--brow-gap` token in `src/App.css`.
+- [x] 13. Add `--lid-height` token in `src/App.css`.
+- [x] 14. Add `EyesExpression` type in `src/features/eyes/types.ts`.
+- [x] 15. Add `expression` to `EyesCommand` in `src/features/eyes/types.ts`.
+- [x] 16. Add `expression` to `EyesState` in `src/features/eyes/types.ts`.
+- [x] 17. Export `EyesExpression` from `src/features/eyes/index.ts`.
+- [x] 18. Add `setExpression` to `EyesActions` in `src/features/eyes/EyesProvider.tsx`.
+- [x] 19. Initialize default `expression` in `createDefaultState` in `src/features/eyes/EyesProvider.tsx`.
+- [x] 20. Handle `expression` in `dispatch` in `src/features/eyes/EyesProvider.tsx`.
+- [x] 21. Reset `expression` on `reset` in `src/features/eyes/EyesProvider.tsx`.
+- [x] 22. Add `expression` button group to `src/features/eyes/EyesDebugPanel.tsx`.
+- [x] 23. Display current `expression` in debug panel state list.
+- [x] 24. Add `data-expression` attribute to `.eyes` in `src/features/eyes/Eyes.tsx`.
+- [x] 25. Replace `eye__white` markup with direct iris/line elements.
+- [x] 26. Add `eye__brow` element to `src/features/eyes/Eyes.tsx`.
+- [x] 27. Add `eye__line` element to `src/features/eyes/Eyes.tsx`.
+- [x] 28. Remove `eye__cut` markup from `src/features/eyes/Eyes.tsx`.
+- [x] 29. Delete obsolete `eye__cut` CSS rules.
+- [x] 30. Convert eyes to circular whites via `border-radius: 999px`.
+- [x] 31. Make the iris a square with a bold outline.
+- [x] 32. Align iris color with the orange background family.
+- [x] 33. Add smooth transitions for iris position and scale.
+- [x] 34. Add smooth transitions for brow visibility.
+- [x] 35. Add smooth transitions for lid movement.
+- [x] 36. Reduce pupil travel range for a chunky feel.
+- [x] 37. Set default iris offset downward for stage focus.
+- [x] 38. Update `Eyes.tsx` to project only to the top edge.
+- [x] 39. Keep eyes sliding along the top edge only.
+- [x] 40. Adjust `.eyes` transform so the tab sits outside the frame.
+- [x] 41. Reduce `.eyes` border radius for a boxy tab.
+- [x] 42. Align `.eyes` border and fill to the frame color.
+- [x] 43. Replace the eyes drop shadow with a crisp block shadow.
+- [x] 44. Tighten spacing between eyes in the tab.
+- [x] 45. Add `eye__brow` base styling (hidden by default).
+- [x] 46. Add `eye__line` base styling (hidden by default).
+- [x] 47. Add `neutral` expression styles (default open eyes).
+- [x] 48. Add `happy` expression styles (soft lids + slight brow lift).
+- [x] 49. Add `angry` expression styles (brows visible + angled).
+- [x] 50. Add `surprised` expression styles (`:O` wide-open).
+- [x] 51. Add `wide` expression styles (`O_O` extra open).
+- [x] 52. Add `squint` expression styles (`^^` line + closed lid).
+- [x] 53. Add `sleepy` expression styles (droopy lid + line).
+- [x] 54. Add `curious` expression styles (one brow raised).
+- [x] 55. Add `confused` expression styles (offset iris + brows).
+- [x] 56. Ensure expressions preserve the square iris.
+- [x] 57. Ensure expressions preserve the circular whites.
+- [x] 58. Tie expression transitions to a short easing curve.
+- [x] 59. Make `angry` brows tilt opposite directions per eye.
+- [x] 60. Make `happy` brows slightly arced.
+- [x] 61. Hide iris when `sleepy`/`squint` line is active.
+- [x] 62. Add `expression` to `docs/EYES_API.md`.
+- [x] 63. Add `expression` example in `docs/EYES_API.md`.
+- [x] 64. Note emoticon mapping in `docs/EYES_API.md`.
+- [x] 65. Update `docs/DESIGN.md` with emoticon goals.
+- [x] 66. Add expression info to `docs/CONTRACTS.md` (eyes API note).
+- [x] 67. Update `EyesDebugPanel` to include emoticon labels.
+- [x] 68. Add `eyesScenes` support for expression overrides.
+- [x] 69. Map `postureWarning` to an alerting expression.
+- [x] 70. Map `posturePraise` to a happy expression.
+- [x] 71. Map `cleanupRage` to an angry expression.
+- [x] 72. Map `movementWatch` to a focused expression.
+- [x] 73. Restore expression to neutral on `calmDown`.
+- [x] 74. Adjust default gaze to look slightly downward.
+- [x] 75. Limit auto gaze randomness to keep it near stage center.
+- [x] 76. Increase iris contrast for readability.
+- [x] 77. Add per-expression iris size tweaks.
+- [x] 78. Add per-expression iris offset tweaks.
+- [x] 79. Ensure eyes remain on top of the frame at all breakpoints.
+- [x] 80. Update mobile eye sizes to stay legible.
+- [x] 81. Adjust blink timing to be snappy but smooth.
+- [x] 82. Keep blink line crisp and consistent with frame color.
+- [x] 83. Keep the eyes tab border aligned to frame border weight.
+- [x] 84. Make the eyes tab height match reference proportions.
+- [x] 85. Make the eyes tab width match reference proportions.
+- [x] 86. Ensure the orange background dots stay subtle.
+- [x] 87. Add a small `focus` expression for on-stage attention.
+- [x] 88. Add `focus` to debug panel options.
+- [x] 89. Document `?eyes-ref` overlay usage in `docs/DESIGN.md`.
+- [x] 90. Run agent-browser check without overlay.
+- [x] 91. Run agent-browser check with `?eyes-ref`.
+- [x] 92. Verify left/right iris movement visually.
+- [x] 93. Verify brow visibility on angry expression.
+- [x] 94. Verify squint line on `^^` expression.
+- [x] 95. Verify `:O` expression reads as surprised.
+- [x] 96. Verify `O_O` expression reads as wide-eyed.
+- [x] 97. Verify tab overlaps the frame border cleanly.
+- [x] 98. Verify eyes stay readable at 900px width.
+- [x] 99. Remove any obsolete eye-related CSS.
+- [x] 100. Re-scan the eyes code for clarity and maintainability.
+
+## Phase 2: next 50 tasks
+- [x] 101. Add `--eyes-border-width` token in `src/App.css`.
+- [x] 102. Add `--eye-border-width` token in `src/App.css`.
+- [x] 103. Add `--iris-border-width` token in `src/App.css`.
+- [x] 104. Add `--eyes-shadow` token in `src/App.css`.
+- [x] 105. Apply `--eyes-border-width` to the eyes tab border.
+- [x] 106. Apply `--eye-border-width` to the eye outline border.
+- [x] 107. Apply `--iris-border-width` to the iris square border.
+- [x] 108. Apply `--eyes-shadow` to the eyes tab shadow.
+- [x] 109. Add mobile overrides for border/iris widths if needed.
+- [x] 110. Add `sad` to the `EyesExpression` union type.
+- [x] 111. Add `excited` to the `EyesExpression` union type.
+- [x] 112. Add `:(` (sad) to the expression buttons.
+- [x] 113. Add `:D` (excited) to the expression buttons.
+- [x] 114. Add `sad` expression styling block.
+- [x] 115. Add `excited` expression styling block.
+- [x] 116. Tune `sad` brows to tilt upward.
+- [x] 117. Tune `excited` brows to lift higher.
+- [x] 118. Reduce iris scale slightly for `sad`.
+- [x] 119. Increase iris size slightly for `excited`.
+- [x] 120. Update `docs/EYES_API.md` preset list to include `sad`.
+- [x] 121. Update `docs/EYES_API.md` preset list to include `excited`.
+- [x] 122. Add emoticon mapping for `:(` -> `sad`.
+- [x] 123. Add emoticon mapping for `:D` -> `excited`.
+- [x] 124. Ensure iris border color uses the shared token.
+- [x] 125. Ensure eye outline uses the shared token.
+- [x] 126. Ensure eyes tab border uses the shared token.
+- [x] 127. Re-check blink animation still uses `--lid-height`.
+- [x] 128. Keep expression-specific `--iris-size` overrides minimal.
+- [x] 129. Keep expression-specific `--iris-offset-y` overrides readable.
+- [x] 130. Confirm new expressions don't affect frame colors.
+- [x] 131. Verify `sad` reads as `:(` in the UI.
+- [x] 132. Verify `excited` reads as `:D` in the UI.
+- [x] 133. Verify `sad` brows tilt opposite directions per eye.
+- [x] 134. Verify `excited` brows remain symmetrical.
+- [x] 135. Verify iris size changes animate smoothly.
+- [x] 136. Verify expressions still look good with `?eyes-ref` overlay.
+- [x] 137. Update `docs/DESIGN.md` sign-off to include `:(` and `:D`.
+- [x] 138. Add a quick `sad` / `excited` note in `docs/EYES_API.md`.
+- [x] 139. Ensure `EyesDebugPanel` state view shows new expressions.
+- [x] 140. Add quick sanity check for mobile eye sizing after new tokens.
+- [x] 141. Run agent-browser check for `sad` expression.
+- [x] 142. Run agent-browser check for `excited` expression.
+- [x] 143. Run agent-browser check with `?eyes-ref` after new expressions.
+- [x] 144. Confirm no stray eye classes remain in CSS.
+- [x] 145. Confirm `EyesExpression` export still compiles in `src/features/eyes/index.ts`.
+- [x] 146. Re-scan `EyesDebugPanel.tsx` for readability after additions.
+- [x] 147. Re-scan `Eyes.tsx` for clarity after layout changes.
+- [x] 148. Re-scan `EyesProvider.tsx` for clarity after expression changes.
+- [x] 149. Re-scan `docs/EYES_TASKS.md` for completeness.
+- [x] 150. Final visual vibe check vs `docs/assets/eyes.png`.

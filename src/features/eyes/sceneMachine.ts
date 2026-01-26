@@ -1,4 +1,4 @@
-import type { EyesMood, EyesPoint } from './types'
+import type { EyesExpression, EyesMood, EyesPoint } from './types'
 import type { VisionEvent } from '../../contracts/vision'
 import { eyesBus } from './eyesBus'
 import { logStore } from '../../services/logStore'
@@ -47,6 +47,7 @@ type SceneDefinition = {
   cooldownMs: number
   durationMs: number
   mood?: EyesMood
+  expression?: EyesExpression
   gaze?: 'focus' | 'track' | 'look'
   speech?: string
   reset?: boolean
@@ -74,6 +75,7 @@ const sceneDefinitions: Record<SceneId, SceneDefinition> = {
     cooldownMs: 9000,
     durationMs: 9000,
     mood: 'alert',
+    expression: 'focus',
     gaze: 'focus',
     speech: 'Posture check. Sit tall.',
     onEnd: 'calm',
@@ -84,6 +86,7 @@ const sceneDefinitions: Record<SceneId, SceneDefinition> = {
     cooldownMs: 7000,
     durationMs: 7000,
     mood: 'happy',
+    expression: 'happy',
     gaze: 'focus',
     speech: 'Nice posture. Keep it up.',
     onEnd: 'calm',
@@ -94,6 +97,7 @@ const sceneDefinitions: Record<SceneId, SceneDefinition> = {
     cooldownMs: 4500,
     durationMs: 5000,
     mood: 'alert',
+    expression: 'focus',
     gaze: 'track',
     onEnd: 'calm',
   },
@@ -103,6 +107,7 @@ const sceneDefinitions: Record<SceneId, SceneDefinition> = {
     cooldownMs: 12000,
     durationMs: 12000,
     mood: 'angry',
+    expression: 'angry',
     gaze: 'focus',
     speech: 'Clean up, you fools!',
     onEnd: 'calm',
@@ -179,6 +184,10 @@ const applyScene = (sceneId: SceneId, payload?: ScenePayload) => {
     eyesBus.emit({ type: 'mood', mood: definition.mood })
   }
 
+  if (definition.expression) {
+    eyesBus.emit({ type: 'expression', expression: definition.expression })
+  }
+
   if (definition.gaze === 'focus') {
     eyesBus.emit({ type: 'focus', point })
   } else if (definition.gaze === 'track') {
@@ -195,6 +204,7 @@ const applyScene = (sceneId: SceneId, payload?: ScenePayload) => {
 const endScene = (sceneId: SceneId) => {
   if (sceneDefinitions[sceneId].onEnd === 'calm') {
     eyesBus.emit({ type: 'mood', mood: 'calm' })
+    eyesBus.emit({ type: 'expression', expression: 'neutral' })
   }
 }
 

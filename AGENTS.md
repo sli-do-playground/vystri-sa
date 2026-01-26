@@ -44,6 +44,7 @@ If you add a new feature (vision, cleanup detection, posture scoring), create
 - Run: `npm run dev`
 - Sample controls: visible by default. Add `?no-controls` to hide.
 - Debug panel includes live state, last events, and a scene timeline.
+- If `agent-browser` is installed, use it to test changes (screenshots + basic flows) before approving or iterating.
 
 ## Project status
 - Frame + eyes scaffolded.

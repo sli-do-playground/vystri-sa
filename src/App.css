@@ -1,4 +1,27 @@
 .app {
+  --frame-thickness: clamp(30px, 4.6vw, 72px);
+  --frame-radius: var(--radius-sm);
+  --frame-bezel: 4px;
+  --frame-shadow: rgba(22, 6, 34, 0.35);
+  --stage-radius: var(--radius-xs);
+  --stage-padding: clamp(18px, 3vw, 52px);
+  --eyes-width: 140px;
+  --eyes-height: 64px;
+  --eyes-gap: 6px;
+  --eyes-tab-overhang: 12px;
+  --eyes-tab-radius: var(--radius-xs);
+  --eyes-border-width: 3px;
+  --eye-border-width: 3px;
+  --iris-border-width: 2px;
+  --eyes-shadow: 0 10px 0 rgba(17, 6, 26, 0.35);
+  --eye-size: 34px;
+  --iris-size: 12px;
+  --iris-radius: 2px;
+  --iris-offset-y: 6px;
+  --brow-width: 26px;
+  --brow-height: 5px;
+  --brow-gap: 6px;
+  --lid-height: 120%;
   min-height: 100vh;
   display: grid;
   place-items: center;
@@ -7,94 +30,65 @@
   overflow: hidden;
 }
 
-.app::before,
-.app::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(0px);
-  opacity: 0.35;
-  pointer-events: none;
-}
-
-.app::before {
-  width: 420px;
-  height: 420px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0));
-  top: -120px;
-  right: -80px;
-}
-
-.app::after {
-  width: 520px;
-  height: 520px;
-  background: radial-gradient(circle, rgba(255, 214, 180, 0.5), rgba(255, 214, 180, 0));
-  bottom: -220px;
-  left: -140px;
-}
-
 .frame {
-  --frame-thickness: clamp(26px, 4vw, 60px);
-  --frame-radius: clamp(18px, 3vw, 36px);
   position: relative;
   width: min(92vw, 1500px);
   aspect-ratio: 16 / 9;
   padding: var(--frame-thickness);
   border-radius: calc(var(--frame-radius) + var(--frame-thickness));
-  background: linear-gradient(140deg, var(--frame-core), var(--frame-accent));
-  box-shadow: 0 28px 80px rgba(35, 28, 22, 0.35), inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-  animation: frame-enter 0.9s ease-out both;
+  background: var(--frame-deep);
+  box-shadow: 0 24px 0 var(--frame-shadow);
+  animation: frame-enter 0.6s ease-out both;
+  overflow: visible;
 }
 
 .frame::before {
   content: '';
   position: absolute;
-  inset: 12px;
-  border-radius: calc(var(--frame-radius) + var(--frame-thickness) - 12px);
-  background: radial-gradient(140% 110% at 15% 10%, rgba(255, 255, 255, 0.65), rgba(255, 255, 255, 0));
-  opacity: 0.7;
+  inset: 6px;
+  border-radius: calc(var(--frame-radius) + var(--frame-thickness) - 6px);
+  border: 2px solid var(--frame-highlight);
   pointer-events: none;
 }
 
 .frame[data-mood='happy'] {
-  --frame-core: #f5c86a;
-  --frame-accent: #f78b4a;
-  --frame-highlight: #fff1c5;
+  --frame-deep: #2f0d47;
+  --frame-mid: #3f125f;
+  --frame-highlight: #6b1b8a;
 }
 
 .frame[data-mood='alert'] {
-  --frame-core: #f4c25e;
-  --frame-accent: #f2a33c;
-  --frame-highlight: #fff0c2;
+  --frame-deep: #2b0b41;
+  --frame-mid: #3c1159;
+  --frame-highlight: #6a1f84;
 }
 
 .frame[data-mood='sleepy'] {
-  --frame-core: #b9d8cf;
-  --frame-accent: #7fb5a2;
-  --frame-highlight: #e7f4ef;
+  --frame-deep: #2a0c3b;
+  --frame-mid: #3b1353;
+  --frame-highlight: #5a1d73;
 }
 
 .frame[data-mood='angry'] {
-  --frame-core: #e06b4f;
-  --frame-accent: #f2a14e;
-  --frame-highlight: #ffd6b4;
+  --frame-deep: #3c0b1b;
+  --frame-mid: #4f1427;
+  --frame-highlight: #7f1d3a;
 }
 
 .frame__bezel {
   width: 100%;
   height: 100%;
   border-radius: var(--frame-radius);
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.25), rgba(0, 0, 0, 0.05));
-  padding: 2px;
+  background: var(--frame-mid);
+  padding: var(--frame-bezel);
 }
 
 .frame__inner {
   width: 100%;
   height: 100%;
-  border-radius: calc(var(--frame-radius) - 2px);
+  border-radius: var(--stage-radius);
   background: var(--stage-bg);
   border: 1px solid var(--stage-border);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
   overflow: hidden;
 }
 
@@ -103,22 +97,10 @@
   height: 100%;
   border-radius: inherit;
   background: var(--stage-bg);
-  padding: clamp(20px, 4vw, 64px);
+  padding: var(--stage-padding);
   display: grid;
   place-items: center;
   position: relative;
-}
-
-.stage::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background-image: radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 0),
-    radial-gradient(rgba(0, 0, 0, 0.03) 1px, transparent 0);
-  background-size: 28px 28px, 22px 22px;
-  background-position: 0 0, 11px 11px;
-  opacity: 0.35;
-  pointer-events: none;
 }
 
 .stage__content {
@@ -162,8 +144,8 @@
 .stage__callout {
   margin-top: 1.5rem;
   padding: 1rem 1.4rem;
-  border-radius: 18px;
-  border: 1px dashed rgba(38, 31, 25, 0.35);
+  border-radius: var(--radius-sm);
+  border: 2px dashed rgba(45, 12, 69, 0.3);
   background: rgba(255, 255, 255, 0.8);
   display: grid;
   gap: 0.35rem;
@@ -174,93 +156,191 @@
 .eyes {
   position: absolute;
   display: flex;
-  gap: 12px;
+  gap: var(--eyes-gap);
   align-items: center;
   justify-content: center;
-  width: 130px;
-  height: 56px;
-  transform: translate(-50%, -50%);
-  transition: left 1.2s cubic-bezier(0.2, 0.8, 0.2, 1),
-    top 1.2s cubic-bezier(0.2, 0.8, 0.2, 1);
-  filter: drop-shadow(0 10px 16px rgba(44, 35, 29, 0.35));
-  animation: eyes-pop 0.6s ease 0.2s both;
+  width: var(--eyes-width);
+  height: var(--eyes-height);
+  padding: 10px 12px;
+  background: var(--frame-deep);
+  border-radius: var(--eyes-tab-radius);
+  border: var(--eyes-border-width) solid var(--frame-highlight);
+  transform: translate(-50%, calc(-100% + var(--eyes-tab-overhang)));
+  transition: left 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    top 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: var(--eyes-shadow);
+  animation: eyes-pop 0.45s ease-out 0.15s both;
   pointer-events: none;
+  z-index: 2;
+  --eye-open: 1;
+  --iris-opacity: 1;
+  --iris-scale: 1;
+  --line-opacity: 0;
+  --brow-opacity: 0;
+  --iris-offset-x: 0px;
+  --brow-tilt-left: 0deg;
+  --brow-tilt-right: 0deg;
+  --brow-raise-left: 0px;
+  --brow-raise-right: 0px;
 }
 
 .eye {
-  width: 56px;
-  height: 40px;
+  width: var(--eye-size);
+  height: var(--eye-size);
   border-radius: 999px;
-  background: #fff4e7;
-  border: 2px solid #2f261f;
+  background: var(--eye-white);
+  border: var(--eye-border-width) solid var(--eye-outline);
   position: relative;
   overflow: hidden;
   display: grid;
   place-items: center;
+  transform: scaleY(var(--eye-open));
+  transition: transform 0.22s ease, border-color 0.2s ease;
+  --brow-tilt: var(--brow-tilt-left);
+  --brow-raise: var(--brow-raise-left);
 }
 
 .eye--right {
-  transform: translateY(3px) rotate(2deg);
+  transform: translateY(4px) rotate(1deg) scaleY(var(--eye-open));
+  --brow-tilt: var(--brow-tilt-right);
+  --brow-raise: var(--brow-raise-right);
 }
 
-.eye__white {
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f0e6dc 70%);
-  position: relative;
-}
-
-.eye__pupil {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  background: #1a1511;
+.eye__iris {
+  width: var(--iris-size);
+  height: var(--iris-size);
+  border-radius: var(--iris-radius);
+  background: var(--iris-fill);
+  border: var(--iris-border-width) solid var(--iris-border);
   position: absolute;
   top: 50%;
   left: 50%;
-  transform: translate(calc(-50% + var(--pupil-x)), calc(-50% + var(--pupil-y)));
-  transition: transform 0.2s ease;
+  transform: translate(
+      calc(-50% + var(--pupil-x) + var(--iris-offset-x)),
+      calc(-50% + var(--pupil-y) + var(--iris-offset-y))
+    )
+    scale(var(--iris-scale));
+  opacity: var(--iris-opacity);
+  transition: transform 0.2s ease, opacity 0.2s ease, width 0.2s ease,
+    height 0.2s ease;
 }
 
-.eye__shine {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+.eye__line {
   position: absolute;
-  top: 35%;
-  left: 40%;
+  top: 52%;
+  left: 50%;
+  width: 70%;
+  height: 4px;
+  background: var(--eye-outline);
+  border-radius: 999px;
+  transform: translate(-50%, -50%);
+  opacity: var(--line-opacity);
+  transition: opacity 0.2s ease;
+  z-index: 2;
+}
+
+.eye__brow {
+  position: absolute;
+  top: var(--brow-gap);
+  left: 50%;
+  width: var(--brow-width);
+  height: var(--brow-height);
+  background: var(--eye-outline);
+  border-radius: 999px;
+  opacity: var(--brow-opacity);
+  transform: translate(-50%, calc(-1 * var(--brow-raise)))
+    rotate(var(--brow-tilt));
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 3;
 }
 
 .eye__lid {
   position: absolute;
   inset: 0;
-  background: rgba(242, 183, 115, 0.7);
-  transform: translateY(-110%);
-  animation: blink 5.5s ease-in-out infinite;
+  background: var(--frame-deep);
+  transform: translateY(calc(-1 * var(--lid-height)));
+  animation: blink 4.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-.eyes[data-mood='sleepy'] .eye {
-  height: 32px;
+.eyes[data-expression='happy'] {
+  --eye-open: 0.95;
+  --brow-opacity: 0.5;
+  --brow-raise-left: 2px;
+  --brow-raise-right: 2px;
+  --brow-width: 30px;
+  --brow-height: 4px;
+  --iris-offset-y: 5px;
 }
 
-.eyes[data-mood='sleepy'] .eye__lid {
-  animation-duration: 3.5s;
+.eyes[data-expression='sad'] {
+  --eye-open: 0.85;
+  --brow-opacity: 0.7;
+  --brow-tilt-left: 12deg;
+  --brow-tilt-right: -12deg;
+  --iris-offset-y: 7px;
+  --iris-scale: 0.9;
 }
 
-.eyes[data-mood='angry'] .eye {
-  background: #ffe1d8;
-  border-color: #3b1d15;
+.eyes[data-expression='excited'] {
+  --eye-open: 1.1;
+  --brow-opacity: 0.8;
+  --brow-raise-left: 3px;
+  --brow-raise-right: 3px;
+  --iris-size: 13px;
+  --iris-scale: 1.05;
 }
 
-.eyes[data-mood='angry'] .eye__lid {
-  background: rgba(224, 107, 79, 0.6);
-  animation-duration: 2.8s;
+.eyes[data-expression='angry'] {
+  --eye-open: 0.9;
+  --brow-opacity: 1;
+  --brow-tilt-left: -18deg;
+  --brow-tilt-right: 18deg;
+  --brow-raise-left: -2px;
+  --brow-raise-right: -2px;
 }
 
-.eyes[data-mood='happy'] .eye {
-  background: #fff3d6;
+.eyes[data-expression='surprised'] {
+  --eye-open: 1.2;
+  --iris-size: 10px;
+  --iris-scale: 0.9;
+}
+
+.eyes[data-expression='wide'] {
+  --eye-open: 1.28;
+  --iris-size: 12px;
+  --iris-scale: 1;
+}
+
+.eyes[data-expression='squint'] {
+  --eye-open: 0.35;
+  --line-opacity: 1;
+  --iris-opacity: 0;
+}
+
+.eyes[data-expression='sleepy'] {
+  --eye-open: 0.6;
+  --line-opacity: 0.8;
+  --iris-opacity: 0;
+}
+
+.eyes[data-expression='curious'] {
+  --brow-opacity: 0.8;
+  --brow-raise-right: 4px;
+  --brow-raise-left: -1px;
+  --iris-offset-x: 2px;
+}
+
+.eyes[data-expression='confused'] {
+  --brow-opacity: 0.7;
+  --brow-tilt-left: -12deg;
+  --brow-tilt-right: -6deg;
+  --iris-offset-x: -3px;
+}
+
+.eyes[data-expression='focus'] {
+  --iris-size: 10px;
+  --iris-offset-y: 8px;
+  --brow-opacity: 0.4;
 }
 
 .frame__flames {
@@ -313,19 +393,35 @@
   bottom: calc(var(--frame-thickness) + 24px);
   transform: translateX(-50%);
   padding: 0.6rem 1.3rem;
-  border-radius: 999px;
-  background: #fff5ea;
-  border: 2px solid #2f261f;
+  border-radius: var(--radius-sm);
+  background: var(--stage-bg);
+  border: 3px solid var(--frame-deep);
   font-weight: 600;
-  box-shadow: 0 16px 30px rgba(35, 28, 22, 0.3);
+  box-shadow: 0 12px 0 rgba(17, 6, 26, 0.35);
   animation: speech-pop 0.3s ease both;
   max-width: min(70%, 600px);
   text-align: center;
 }
 
-.frame[data-mood='angry'] .frame__speech {
-  background: #ffe0d6;
-  border-color: #3b1d15;
+.reference-overlay {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  width: min(36vw, 420px);
+  background: var(--stage-bg);
+  border: 3px solid var(--frame-deep);
+  border-radius: var(--radius-xs);
+  box-shadow: 0 16px 0 rgba(17, 6, 26, 0.35);
+  padding: 10px;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.reference-overlay img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--radius-xs);
 }
 
 .debug-panel {
@@ -520,12 +616,12 @@
 
 @keyframes blink {
   0%,
-  92%,
+  93%,
   100% {
-    transform: translateY(-110%);
+    transform: translateY(calc(-1 * var(--lid-height)));
   }
   94%,
-  96% {
+  95% {
     transform: translateY(0%);
   }
 }
@@ -552,18 +648,30 @@
 }
 
 @media (max-width: 900px) {
+  .app {
+    --frame-thickness: clamp(24px, 6vw, 54px);
+    --stage-padding: clamp(16px, 5vw, 36px);
+    --eyes-width: 124px;
+    --eyes-height: 56px;
+    --eyes-border-width: 3px;
+    --eye-border-width: 3px;
+    --iris-border-width: 2px;
+    --eye-size: 30px;
+    --iris-size: 10px;
+    --iris-offset-y: 5px;
+    --brow-width: 22px;
+    --brow-height: 4px;
+    --brow-gap: 5px;
+  }
+
   .frame {
     width: 96vw;
   }
 
-  .eyes {
-    width: 110px;
-    height: 48px;
-  }
-
-  .eye {
-    width: 48px;
-    height: 34px;
+  .reference-overlay {
+    top: 16px;
+    right: 16px;
+    width: min(56vw, 300px);
   }
 
   .debug-panel {

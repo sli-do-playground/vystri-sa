@@ -1,4 +1,5 @@
 import './App.css'
+import eyesReferenceUrl from '../docs/assets/eyes.png?url'
 import { EyesDebugPanel, EyesProvider, EyesReactor } from './features/eyes'
 import { Frame, Stage } from './features/frame'
 
@@ -9,8 +10,16 @@ const getControlsMode = () => {
   return !new URLSearchParams(window.location.search).has('no-controls')
 }
 
+const getReferenceMode = () => {
+  if (typeof window === 'undefined') {
+    return false
+  }
+  return new URLSearchParams(window.location.search).has('eyes-ref')
+}
+
 function App() {
   const showControls = getControlsMode()
+  const showReference = getReferenceMode()
 
   return (
     <EyesProvider>
@@ -35,6 +44,11 @@ function App() {
             </div>
           </Stage>
         </Frame>
+        {showReference ? (
+          <div className="reference-overlay" aria-hidden="true">
+            <img src={eyesReferenceUrl} alt="" />
+          </div>
+        ) : null}
         {showControls ? <EyesDebugPanel /> : null}
       </div>
     </EyesProvider>

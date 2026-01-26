@@ -3,15 +3,25 @@
 :root {
   --font-body: 'Space Grotesk', 'Segoe UI', sans-serif;
   --font-display: 'Fraunces', 'Georgia', serif;
-  --ink: #1c1916;
-  --ink-muted: #6c6359;
-  --frame-core: #f2b65b;
-  --frame-accent: #f28f48;
-  --frame-shadow: #2b231d;
-  --frame-highlight: #ffe6b3;
-  --stage-bg: #fbfbf8;
-  --stage-border: #e7dfd2;
+  --ink: #2b2017;
+  --ink-muted: #6d5a4b;
+  --bg-orange: #f39a4b;
+  --bg-orange-dot: rgba(140, 70, 24, 0.22);
+  --frame-deep: #2d0c45;
+  --frame-mid: #3e135d;
+  --frame-highlight: #5a1c79;
+  --stage-bg: #ffffff;
+  --stage-border: #24111f;
+  --eye-white: #ffffff;
+  --eye-ink: #2b2017;
+  --eye-outline: #2d0c45;
+  --iris-fill: #f2a35c;
+  --iris-border: var(--eye-ink);
   --accent: #1f7f6c;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
   color: var(--ink);
   font-family: var(--font-body);
   line-height: 1.5;
@@ -29,7 +39,11 @@
 body {
   margin: 0;
   min-height: 100vh;
-  background: radial-gradient(120% 120% at 15% 10%, #fff5e8 0%, #efe6d8 45%, #d8d0c5 100%);
+  background-color: var(--bg-orange);
+  background-image: radial-gradient(var(--bg-orange-dot) 1px, transparent 0),
+    radial-gradient(var(--bg-orange-dot) 1px, transparent 0);
+  background-size: 28px 28px;
+  background-position: 0 0, 14px 14px;
   color: var(--ink);
 }
 

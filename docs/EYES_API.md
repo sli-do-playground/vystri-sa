@@ -11,6 +11,7 @@ import { eyesBus } from '../features/eyes'
 
 ## Commands
 - `mood`: change the frame + eyes mood.
+- `expression`: change the eye expression preset (emoticon-style).
 - `look`: move pupils to a point (normalized 0..1).
 - `track`: move eyes along the frame edge toward a point (normalized 0..1).
 - `focus`: set both look + track to the same point.
@@ -20,9 +21,26 @@ import { eyesBus } from '../features/eyes'
 ## Examples
 ```
 eyesBus.emit({ type: 'mood', mood: 'angry' })
+eyesBus.emit({ type: 'expression', expression: 'surprised' })
 eyesBus.emit({ type: 'focus', point: { x: 0.2, y: 0.7 } })
 eyesBus.emit({ type: 'speak', text: 'Clean up, you fools!' })
 ```
+
+## Expression presets
+The built-in presets are:
+`neutral`, `happy`, `sad`, `excited`, `angry`, `surprised`, `wide`, `squint`,
+`sleepy`, `curious`, `confused`, `focus`.
+
+Emoticon mapping:
+- `:O` -> `surprised`
+- `:)` -> `happy`
+- `:(` -> `sad`
+- `:D` -> `excited`
+- `>:(` -> `angry`
+- `^^` -> `squint`
+- `O_O` -> `wide`
+
+Use `sad` and `excited` for quick contrast beats in demos.
 
 ## Scenes (preferred)
 Scenes are higher-level sequences with cooldowns. They live in
