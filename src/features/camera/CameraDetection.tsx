@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import * as cocoSsd from '@tensorflow-models/coco-ssd'
-import '@tensorflow/tfjs'
+import * as tf from '@tensorflow/tfjs'
 import './CameraDetection.css'
 import type { DetectionData, TrackedPerson } from './types'
 import { BoundingBoxOverlay } from './BoundingBoxOverlay'
@@ -45,11 +45,18 @@ export const CameraDetection = ({ onDetection, trackedPeople }: CameraDetectionP
 
     const loadModel = async () => {
       try {
+        // Wait for TensorFlow.js backend to be ready
+        console.log('Initializing TensorFlow.js...')
+        await tf.ready()
+        console.log('TensorFlow.js backend:', tf.getBackend())
+        console.log('Loading COCO-SSD model...')
         const loadedModel = await cocoSsd.load()
+        console.log('COCO-SSD model loaded successfully')
         setModel(loadedModel)
         setIsLoading(false)
       } catch (err) {
         setError('Failed to load detection model: ' + (err as Error).message)
+        setIsLoading(false)
         console.error('Model loading error:', err)
       }
     }
