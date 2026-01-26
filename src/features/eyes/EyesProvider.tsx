@@ -9,11 +9,18 @@ import {
   type ReactNode,
 } from 'react'
 import { eyesBus } from './eyesBus'
-import type { EyesCommand, EyesMood, EyesPoint, EyesState } from './types'
-import { speak } from '../../services/voice'
+import type {
+  EyesCommand,
+  EyesExpression,
+  EyesMood,
+  EyesPoint,
+  EyesState,
+} from './types'
+import { preloadVoices, speak } from '../../services/voice'
 
 type EyesActions = {
   setMood: (mood: EyesMood) => void
+  setExpression: (expression: EyesExpression) => void
   lookAt: (point: EyesPoint) => void
   track: (point: EyesPoint) => void
   focus: (point: EyesPoint) => void
@@ -40,13 +47,14 @@ const clampPoint = (point: EyesPoint): EyesPoint => ({
 })
 
 const randomPoint = (): EyesPoint => ({
-  x: Math.random(),
-  y: Math.random(),
+  x: 0.2 + Math.random() * 0.6,
+  y: 0.25 + Math.random() * 0.6,
 })
 
 const createDefaultState = (): EyesState => ({
   mood: 'calm',
-  track: { x: 0.5, y: 0.5 },
+  expression: 'neutral',
+  track: { x: 0.5, y: 0.7 },
   lookAt: null,
   speech: null,
   auto: true,
@@ -97,6 +105,9 @@ export const EyesProvider = ({ children }: { children: ReactNode }) => {
           case 'mood':
             next.mood = command.mood
             return next
+          case 'expression':
+            next.expression = command.expression
+            return next
           case 'look':
             next.lookAt = clampPoint(command.point)
             return next
@@ -135,6 +146,10 @@ export const EyesProvider = ({ children }: { children: ReactNode }) => {
   }, [dispatch])
 
   useEffect(() => {
+    preloadVoices()
+  }, [])
+
+  useEffect(() => {
     if (!state.auto) {
       return undefined
     }
@@ -164,6 +179,8 @@ export const EyesProvider = ({ children }: { children: ReactNode }) => {
   const actions = useMemo<EyesActions>(
     () => ({
       setMood: (mood) => eyesBus.emit({ type: 'mood', mood }),
+      setExpression: (expression) =>
+        eyesBus.emit({ type: 'expression', expression }),
       lookAt: (point) => eyesBus.emit({ type: 'look', point }),
       track: (point) => eyesBus.emit({ type: 'track', point }),
       focus: (point) => eyesBus.emit({ type: 'focus', point }),
@@ -181,6 +198,7 @@ export const EyesProvider = ({ children }: { children: ReactNode }) => {
   return <EyesContext.Provider value={value}>{children}</EyesContext.Provider>
 }
 
+// eslint-disable-next-line react-refresh/only-export-components
 export const useEyes = () => {
   const context = EyesContext
   const value = useContext(context)

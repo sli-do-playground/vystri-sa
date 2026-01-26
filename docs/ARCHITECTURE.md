@@ -22,7 +22,9 @@ App
   edge so the eyes stay on the frame border.
 
 ## Voice
-`src/services/voice.ts` currently uses the Web Speech API as a placeholder.
+`src/services/voice.ts` uses the Web Speech API with a default Russian, angry
+persona (rate/pitch/lang hints). Use `preloadVoices()` to warm the voice list
+early and `setVoiceProfile()` to override the voice name, locale, or intensity.
 Replace it with Eleven Labs or another provider when ready.
 
 ## App events
