@@ -1,5 +1,5 @@
 import './App.css'
-import { EyesDebugPanel, EyesProvider } from './features/eyes'
+import { EyesDebugPanel, EyesProvider, EyesReactor } from './features/eyes'
 import { Frame, Stage } from './features/frame'
 import { PoseStage } from './features/pose'
 
@@ -25,6 +25,7 @@ function App() {
   return (
     <EyesProvider>
       <div className="app">
+        <EyesReactor />
         <Frame>
           <Stage>
             {stageMode === 'pose' ? (
@@ -40,7 +41,8 @@ function App() {
                 <div className="stage__callout">
                   <div>Replace this block with your real content.</div>
                   <div>
-                    Call <code>eyesBus.emit()</code> when vision events happen.
+                    Call <code>appEvents.emit()</code> or{' '}
+                    <code>eyesScenes.*</code> when vision events happen.
                   </div>
                 </div>
               </div>

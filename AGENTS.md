@@ -12,7 +12,9 @@ personality frame with animated eyes that react to vision events.
 ## Collaboration rules
 - Own your feature folder. Avoid editing other features without a quick heads-up.
 - Keep shared surfaces minimal: `src/App.tsx`, `src/features/frame`, and `src/services`.
-- Add docs when you add a new internal API so others can use it.
+- AGENTS.md is the single source of truth. Update it for new rules or breaking changes.
+- Document new APIs or breaking changes in `docs/` (start with `docs/CONTRACTS.md`).
+- Pull before starting work and push small changes often to surface conflicts early.
 
 ## Where to work
 - Eyes + emotions: `src/features/eyes`
@@ -31,11 +33,17 @@ If you add a new feature (vision, cleanup detection, posture scoring), create
   - `eyesBus.emit({ type: 'speak', text: 'Clean up, you fools!' })`
 - Coordinates are normalized 0..1 across the stage (top-left is 0,0).
 - React components can also use `useEyes()` for direct control.
+ - Prefer `eyesScenes.*` for reusable sequences and cooldowns.
+
+## Shared events
+- Use `appEvents.emit(...)` with contracts from `src/contracts/vision.ts`.
+- `EyesReactor` listens to these events and triggers eye scenes.
 
 ## Development
 - Install: `npm install`
 - Run: `npm run dev`
 - Sample controls: visible by default. Add `?no-controls` to hide.
+- Debug panel includes live state, last events, and a scene timeline.
 
 ## Project status
 - Frame + eyes scaffolded.

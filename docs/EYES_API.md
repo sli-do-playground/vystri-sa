@@ -24,6 +24,18 @@ eyesBus.emit({ type: 'focus', point: { x: 0.2, y: 0.7 } })
 eyesBus.emit({ type: 'speak', text: 'Clean up, you fools!' })
 ```
 
+## Scenes (preferred)
+Scenes are higher-level sequences with cooldowns. They live in
+`src/features/eyes/scenes.ts` and are enforced by the deterministic scene
+machine in `src/features/eyes/sceneMachine.ts`.
+
+```
+import { eyesScenes } from '../features/eyes'
+
+eyesScenes.postureWarning({ x: 0.3, y: 0.6 })
+eyesScenes.cleanupRage({ x: 0.8, y: 0.8 })
+```
+
 ## Coordinates
 Coordinates are normalized to the stage:
 - `x: 0` is the left edge, `x: 1` is the right edge.
