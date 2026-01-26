@@ -163,14 +163,14 @@ export const EyesProvider = ({ children }: { children: ReactNode }) => {
 
   const actions = useMemo<EyesActions>(
     () => ({
-      setMood: (mood) => dispatch({ type: 'mood', mood }),
-      lookAt: (point) => dispatch({ type: 'look', point }),
-      track: (point) => dispatch({ type: 'track', point }),
-      focus: (point) => dispatch({ type: 'focus', point }),
-      speak: (text) => dispatch({ type: 'speak', text }),
-      reset: () => dispatch({ type: 'reset' }),
+      setMood: (mood) => eyesBus.emit({ type: 'mood', mood }),
+      lookAt: (point) => eyesBus.emit({ type: 'look', point }),
+      track: (point) => eyesBus.emit({ type: 'track', point }),
+      focus: (point) => eyesBus.emit({ type: 'focus', point }),
+      speak: (text) => eyesBus.emit({ type: 'speak', text }),
+      reset: () => eyesBus.emit({ type: 'reset' }),
     }),
-    [dispatch],
+    [],
   )
 
   const value = useMemo(

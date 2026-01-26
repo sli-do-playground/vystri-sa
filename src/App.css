@@ -366,6 +366,35 @@
   border-color: #3b1d15;
 }
 
+.debug-panel-drawer {
+  --debug-handle: 52px;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 72px;
+  z-index: 10;
+}
+
+.debug-panel__handle {
+  position: absolute;
+  left: 0;
+  bottom: 24px;
+  width: var(--debug-handle);
+  height: 150px;
+  border-radius: 0 18px 18px 0;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(44, 35, 29, 0.2);
+  box-shadow: 0 16px 36px rgba(44, 35, 29, 0.18);
+  display: grid;
+  place-items: center;
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  backdrop-filter: blur(8px);
+}
+
 .debug-panel {
   position: absolute;
   bottom: 24px;
@@ -377,8 +406,24 @@
   box-shadow: 0 18px 40px rgba(44, 35, 29, 0.2);
   display: grid;
   gap: 0.6rem;
-  max-width: 320px;
-  z-index: 10;
+  width: min(36vw, 360px);
+  max-height: 82vh;
+  overflow: auto;
+  transform: translateX(calc(-100% + var(--debug-handle) - 24px));
+  opacity: 0;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+  z-index: 11;
+}
+
+.debug-panel-drawer:hover .debug-panel,
+.debug-panel-drawer:focus-within .debug-panel {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.debug-panel-drawer:hover .debug-panel__handle,
+.debug-panel-drawer:focus-within .debug-panel__handle {
+  background: rgba(255, 255, 255, 0.92);
 }
 
 .debug-panel__title {
@@ -389,16 +434,17 @@
 }
 
 .debug-panel__section {
-  padding: 0.6rem 0;
-  border-top: 1px solid rgba(44, 35, 29, 0.1);
+  display: grid;
+  gap: 0.5rem;
+  padding-top: 0.3rem;
+  border-top: 1px dashed rgba(44, 35, 29, 0.2);
 }
 
-.debug-panel__subtitle {
+.debug-panel__label {
   font-size: 0.65rem;
   letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--ink-muted);
-  margin-bottom: 0.4rem;
 }
 
 .debug-panel__person {
@@ -408,15 +454,123 @@
   align-items: center;
 }
 
-.debug-panel__status {
-  font-size: 0.85rem;
-  padding: 0.4rem 0;
-}
-
 .debug-panel__row {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem;
+}
+
+.debug-panel__state {
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.8rem;
+}
+
+.debug-panel__state div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.debug-panel__state span {
+  color: var(--ink-muted);
+}
+
+.debug-panel__state strong {
+  font-weight: 600;
+}
+
+.debug-panel__inspect {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.debug-panel__inspect-item {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.debug-panel__inspect-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.75rem;
+}
+
+.debug-panel__code {
+  margin: 0;
+  padding: 0.45rem 0.6rem;
+  border-radius: 10px;
+  border: 1px dashed rgba(44, 35, 29, 0.2);
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 0.68rem;
+  line-height: 1.35;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.debug-panel__timeline {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.debug-panel__timeline-item {
+  display: grid;
+  grid-template-columns: 62px 1fr 110px 54px;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(44, 35, 29, 0.1);
+}
+
+.debug-panel__timeline-item.is-active {
+  border-color: rgba(31, 127, 108, 0.4);
+}
+
+.debug-panel__timeline-item.is-interrupted {
+  border-color: rgba(242, 147, 54, 0.4);
+}
+
+.debug-panel__timeline-item.is-skipped {
+  border-color: rgba(90, 88, 84, 0.3);
+}
+
+.debug-panel__log {
+  max-height: 160px;
+  overflow: auto;
+  display: grid;
+  gap: 0.35rem;
+  padding-right: 0.2rem;
+}
+
+.debug-panel__log-item {
+  display: grid;
+  grid-template-columns: 62px 70px 1fr;
+  gap: 0.4rem;
+  font-size: 0.72rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(44, 35, 29, 0.1);
+}
+
+.debug-panel__log-item.is-warn {
+  border-color: rgba(242, 147, 54, 0.4);
+}
+
+.debug-panel__log-item.is-error {
+  border-color: rgba(217, 68, 68, 0.5);
+}
+
+.debug-panel__log-item.is-event {
+  border-color: rgba(31, 127, 108, 0.3);
+}
+
+.debug-panel__empty {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
 }
 
 @keyframes frame-enter {
@@ -500,8 +654,20 @@
     height: 34px;
   }
 
+  .debug-panel-drawer {
+    position: static;
+    width: auto;
+    inset: auto;
+  }
+
+  .debug-panel__handle {
+    display: none;
+  }
+
   .debug-panel {
     position: static;
     margin-top: 1.5rem;
+    transform: none;
+    opacity: 1;
   }
 }
