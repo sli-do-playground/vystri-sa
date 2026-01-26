@@ -424,6 +424,35 @@
   border-radius: var(--radius-xs);
 }
 
+.debug-panel-drawer {
+  --debug-handle: 52px;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 72px;
+  z-index: 10;
+}
+
+.debug-panel__handle {
+  position: absolute;
+  left: 0;
+  bottom: 24px;
+  width: var(--debug-handle);
+  height: 150px;
+  border-radius: 0 18px 18px 0;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(44, 35, 29, 0.2);
+  box-shadow: 0 16px 36px rgba(44, 35, 29, 0.18);
+  display: grid;
+  place-items: center;
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  backdrop-filter: blur(8px);
+}
+
 .debug-panel {
   position: absolute;
   bottom: 24px;
@@ -438,7 +467,21 @@
   width: min(36vw, 360px);
   max-height: 82vh;
   overflow: auto;
-  z-index: 10;
+  transform: translateX(calc(-100% + var(--debug-handle) - 24px));
+  opacity: 0;
+  transition: transform 0.35s ease, opacity 0.35s ease;
+  z-index: 11;
+}
+
+.debug-panel-drawer:hover .debug-panel,
+.debug-panel-drawer:focus-within .debug-panel {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.debug-panel-drawer:hover .debug-panel__handle,
+.debug-panel-drawer:focus-within .debug-panel__handle {
+  background: rgba(255, 255, 255, 0.92);
 }
 
 .debug-panel__title {
@@ -674,8 +717,20 @@
     width: min(56vw, 300px);
   }
 
+  .debug-panel-drawer {
+    position: static;
+    width: auto;
+    inset: auto;
+  }
+
+  .debug-panel__handle {
+    display: none;
+  }
+
   .debug-panel {
     position: static;
     margin-top: 1.5rem;
+    transform: none;
+    opacity: 1;
   }
 }
