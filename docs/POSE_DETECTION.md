@@ -8,5 +8,6 @@
 - Run the app and open `/?app=pose` (or `/?pose`) to switch the stage content to the pose view.
 
 ## Notes
-- Uses TensorFlow.js MoveNet (single-person) for real-time pose detection.
+- Uses TensorFlow.js MoveNet MultiPose for real-time pose detection.
 - Camera access is required; allow browser permissions when prompted.
+- Air hockey overlay uses a single forearm segment (elbow → wrist) per player.

@@ -26,6 +26,12 @@
   height: 100%;
 }
 
+.pose-stage__viewport[data-flip='on'] .pose-stage__video,
+.pose-stage__viewport[data-flip='on'] .pose-stage__overlay {
+  transform: scaleX(-1);
+  transform-origin: center;
+}
+
 .pose-stage__video {
   object-fit: cover;
   background: #0c0b0a;
@@ -61,6 +67,14 @@
 
 .pose-stage__status {
   font-weight: 600;
+}
+
+.pose-stage__score {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.7rem;
+  color: rgba(255, 236, 214, 0.85);
 }
 
 .pose-stage__error {
