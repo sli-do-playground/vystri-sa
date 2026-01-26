@@ -32,6 +32,26 @@ const GAME_CONFIG = {
 
 const FLIP_HORIZONTAL = true
 
+const PHYSICS = {
+  fixedStep: 1 / 120,
+  maxSubSteps: 6,
+  maxFrameTime: 0.05,
+  puckMass: 1,
+  restitution: 0.86,
+  wallRestitution: 0.82,
+  paddleFriction: 0.22,
+  wallFriction: 0.12,
+  linearDrag: 0.65,
+  handVelocityGain: 1.05,
+  handSmoothing: 0.35,
+  handMaxSpeed: 1800,
+  paddleLength: 140,
+  spinTransfer: 0.015,
+  magnus: 0.0018,
+  spinDamping: 0.6,
+  maxSpin: 18,
+}
+
 type PlayerSide = 'left' | 'right'
 
 type Point = {
@@ -43,11 +63,15 @@ type HandSegment = {
   a: Point
   b: Point
   side: PlayerSide
+  mid: Point
+  normal: Point
+  tangent: Point
   velocity: Point
 }
 
 type HandHistoryEntry = {
   mid: Point
+  velocity: Point
   ts: number
   lastSeenAt: number
 }
@@ -58,8 +82,10 @@ type GameState = {
     y: number
     vx: number
     vy: number
+    spin: number
   }
   lastHitAt: number
+  accumulator: number
   score: {
     left: number
     right: number
@@ -101,6 +127,25 @@ const toDisplayX = (x: number, width: number) => {
   return FLIP_HORIZONTAL ? width - x : x
 }
 
+const vecAdd = (a: Point, b: Point) => ({ x: a.x + b.x, y: a.y + b.y })
+const vecSub = (a: Point, b: Point) => ({ x: a.x - b.x, y: a.y - b.y })
+const vecScale = (v: Point, scale: number) => ({ x: v.x * scale, y: v.y * scale })
+const vecDot = (a: Point, b: Point) => a.x * b.x + a.y * b.y
+const vecLen = (v: Point) => Math.hypot(v.x, v.y)
+const vecPerp = (v: Point) => ({ x: -v.y, y: v.x })
+const vecClampLen = (v: Point, max: number) => {
+  const length = vecLen(v)
+  if (length <= max || length === 0) {
+    return v
+  }
+  const scale = max / length
+  return { x: v.x * scale, y: v.y * scale }
+}
+const vecLerp = (from: Point, to: Point, t: number) => ({
+  x: from.x + (to.x - from.x) * t,
+  y: from.y + (to.y - from.y) * t,
+})
+
 const getGameScale = (width: number, height: number) => {
   const scale = Math.min(width, height) / 720
   return clamp(scale, GAME_CONFIG.minScale, GAME_CONFIG.maxScale)
@@ -140,11 +185,14 @@ const getPoseAnchor = (pose: poseDetection.Pose) => {
 const getHandSegments = (
   poses: poseDetection.Pose[],
   width: number,
+  height: number,
   now: number,
   history: Map<string, HandHistoryEntry>
 ) => {
   const segments: HandSegment[] = []
   const midX = width / 2
+  const scale = getGameScale(width, height)
+  const halfLength = (PHYSICS.paddleLength * scale) / 2
   const seenKeys = new Set<string>()
   poses.forEach((pose) => {
     const anchor = getPoseAnchor(pose)
@@ -203,20 +251,39 @@ const getHandSegments = (
       return
     }
 
-    const mid = { x: (elbow.x + wrist.x) / 2, y: (elbow.y + wrist.y) / 2 }
+    const mid = { x: wrist.x, y: wrist.y }
     const key = pose.id != null ? String(pose.id) : side
     seenKeys.add(key)
     const prev = history.get(key)
     let velocity = { x: 0, y: 0 }
     if (prev) {
-      const dt = Math.max((now - prev.ts) / 1000, 1 / 120)
-      velocity = { x: (mid.x - prev.mid.x) / dt, y: (mid.y - prev.mid.y) / dt }
+      const dt = Math.max((now - prev.ts) / 1000, PHYSICS.fixedStep)
+      const rawVelocity = {
+        x: (mid.x - prev.mid.x) / dt,
+        y: (mid.y - prev.mid.y) / dt,
+      }
+      velocity = vecLerp(prev.velocity, rawVelocity, PHYSICS.handSmoothing)
     }
-    history.set(key, { mid, ts: now, lastSeenAt: now })
+    velocity = vecClampLen(velocity, PHYSICS.handMaxSpeed)
+    velocity = vecScale(velocity, PHYSICS.handVelocityGain)
+    history.set(key, { mid, velocity, ts: now, lastSeenAt: now })
+
+    const segmentVec = vecSub(wrist, elbow)
+    const segmentLen = vecLen(segmentVec)
+    if (segmentLen < 1) {
+      return
+    }
+    const tangent = vecScale(segmentVec, 1 / segmentLen)
+    const normal = vecPerp(tangent)
+    const a = vecSub(mid, vecScale(tangent, halfLength))
+    const b = vecAdd(mid, vecScale(tangent, halfLength))
 
     segments.push({
-      a: { x: elbow.x, y: elbow.y },
-      b: { x: wrist.x, y: wrist.y },
+      a,
+      b,
+      mid,
+      normal,
+      tangent,
       side,
       velocity,
     })
@@ -252,9 +319,10 @@ const resetPuck = (state: GameState, width: number, height: number) => {
   state.puck.y = height / 2
   state.puck.vx = Math.cos(direction) * speed
   state.puck.vy = Math.sin(direction) * speed
+  state.puck.spin = 0
 }
 
-const updatePuck = (
+const stepPhysics = (
   state: GameState,
   dt: number,
   width: number,
@@ -266,17 +334,113 @@ const updatePuck = (
   const radius = GAME_CONFIG.basePuckRadius * scale
   const paddleThickness = GAME_CONFIG.basePaddleThickness * scale
 
+  const drag = Math.max(0, 1 - PHYSICS.linearDrag * dt)
+  state.puck.vx *= drag
+  state.puck.vy *= drag
+
+  if (state.puck.spin !== 0) {
+    const speed = Math.hypot(state.puck.vx, state.puck.vy)
+    if (speed > 0.01) {
+      const perp = { x: -state.puck.vy / speed, y: state.puck.vx / speed }
+      const magnusAccel = PHYSICS.magnus * state.puck.spin * speed
+      state.puck.vx += perp.x * magnusAccel * dt
+      state.puck.vy += perp.y * magnusAccel * dt
+    }
+  }
+
   state.puck.x += state.puck.vx * dt
   state.puck.y += state.puck.vy * dt
 
   if (state.puck.y - radius <= 0) {
     state.puck.y = radius
-    state.puck.vy = Math.abs(state.puck.vy)
+    state.puck.vy = Math.abs(state.puck.vy) * PHYSICS.wallRestitution
+    state.puck.vx *= 1 - PHYSICS.wallFriction
   }
   if (state.puck.y + radius >= height) {
     state.puck.y = height - radius
-    state.puck.vy = -Math.abs(state.puck.vy)
+    state.puck.vy = -Math.abs(state.puck.vy) * PHYSICS.wallRestitution
+    state.puck.vx *= 1 - PHYSICS.wallFriction
   }
+
+  if (now - state.lastHitAt >= GAME_CONFIG.hitCooldownMs) {
+    for (const segment of segments) {
+      const closest = closestPointOnSegment(state.puck, segment.a, segment.b)
+      const delta = vecSub({ x: state.puck.x, y: state.puck.y }, closest)
+      const dist = vecLen(delta)
+      const minDistance = radius + paddleThickness
+      if (dist > minDistance) {
+        continue
+      }
+
+      let normal = segment.normal
+      if (vecDot(delta, normal) < 0) {
+        normal = vecScale(normal, -1)
+      }
+      const tangent = vecPerp(normal)
+
+      const relativeVelocity = vecSub(
+        { x: state.puck.vx, y: state.puck.vy },
+        segment.velocity
+      )
+      const relativeNormalSpeed = vecDot(relativeVelocity, normal)
+      if (relativeNormalSpeed >= 0) {
+        continue
+      }
+
+      const jn =
+        -(1 + PHYSICS.restitution) *
+        relativeNormalSpeed *
+        PHYSICS.puckMass
+      let postCollision = vecAdd(
+        relativeVelocity,
+        vecScale(normal, jn / PHYSICS.puckMass)
+      )
+
+      const tangentSpeed = vecDot(postCollision, tangent)
+      if (Math.abs(tangentSpeed) > 0.001) {
+        const maxFrictionImpulse = PHYSICS.paddleFriction * jn
+        const frictionImpulse = clamp(
+          -tangentSpeed * PHYSICS.puckMass,
+          -maxFrictionImpulse,
+          maxFrictionImpulse
+        )
+        postCollision = vecAdd(
+          postCollision,
+          vecScale(tangent, frictionImpulse / PHYSICS.puckMass)
+        )
+
+        const contactVector = vecScale(normal, -radius)
+        const impulseVec = vecScale(tangent, frictionImpulse)
+        const torque =
+          contactVector.x * impulseVec.y - contactVector.y * impulseVec.x
+        state.puck.spin = clamp(
+          state.puck.spin + torque * PHYSICS.spinTransfer,
+          -PHYSICS.maxSpin,
+          PHYSICS.maxSpin
+        )
+      }
+
+      state.puck.vx = postCollision.x + segment.velocity.x
+      state.puck.vy = postCollision.y + segment.velocity.y
+
+      const speed = Math.hypot(state.puck.vx, state.puck.vy)
+      const maxSpeed = GAME_CONFIG.maxSpeed * scale
+      if (speed > maxSpeed) {
+        const limiter = maxSpeed / speed
+        state.puck.vx *= limiter
+        state.puck.vy *= limiter
+      }
+
+      const pushDir = dist === 0 ? normal : vecScale(delta, 1 / dist)
+      state.puck.x = closest.x + pushDir.x * (minDistance + 0.5)
+      state.puck.y = closest.y + pushDir.y * (minDistance + 0.5)
+      state.lastHitAt = now
+      break
+    }
+  }
+
+  const spinDamp = Math.max(0, 1 - PHYSICS.spinDamping * dt)
+  state.puck.spin *= spinDamp
 
   const puckDisplayX = toDisplayX(state.puck.x, width)
   if (puckDisplayX + radius < 0) {
@@ -290,64 +454,45 @@ const updatePuck = (
     return 'score'
   }
 
-  if (now - state.lastHitAt < GAME_CONFIG.hitCooldownMs) {
-    return 'move'
-  }
-
-  for (const segment of segments) {
-    const segDx = segment.b.x - segment.a.x
-    const segDy = segment.b.y - segment.a.y
-    const segLen = Math.hypot(segDx, segDy)
-    if (segLen < 1) {
-      continue
-    }
-    const closest = closestPointOnSegment(state.puck, segment.a, segment.b)
-    const dx = state.puck.x - closest.x
-    const dy = state.puck.y - closest.y
-    const dist = Math.hypot(dx, dy)
-    const minDistance = radius + paddleThickness
-    if (dist > minDistance) {
-      continue
-    }
-
-    let nx = -segDy / segLen
-    let ny = segDx / segLen
-    if (dx * nx + dy * ny < 0) {
-      nx = -nx
-      ny = -ny
-    }
-
-    const relativeVx = state.puck.vx - segment.velocity.x
-    const relativeVy = state.puck.vy - segment.velocity.y
-    const relativeDot = relativeVx * nx + relativeVy * ny
-    if (relativeDot >= 0) {
-      continue
-    }
-
-    const bouncedVx = relativeVx - 2 * relativeDot * nx
-    const bouncedVy = relativeVy - 2 * relativeDot * ny
-    state.puck.vx = bouncedVx + segment.velocity.x
-    state.puck.vy = bouncedVy + segment.velocity.y
-
-    const speed = Math.hypot(state.puck.vx, state.puck.vy)
-    const maxSpeed = GAME_CONFIG.maxSpeed * scale
-    const boosted = Math.min(speed * GAME_CONFIG.speedBoost, maxSpeed)
-    if (speed > 0) {
-      const factor = boosted / speed
-      state.puck.vx *= factor
-      state.puck.vy *= factor
-    }
-
-    const pushX = dist === 0 ? nx : dx / dist
-    const pushY = dist === 0 ? ny : dy / dist
-    const pushLen = Math.hypot(pushX, pushY) || 1
-    state.puck.x = closest.x + (pushX / pushLen) * (minDistance + 1)
-    state.puck.y = closest.y + (pushY / pushLen) * (minDistance + 1)
-    state.lastHitAt = now
-    break
-  }
-
   return 'move'
+}
+
+const updatePuck = (
+  state: GameState,
+  dt: number,
+  width: number,
+  height: number,
+  segments: HandSegment[],
+  now: number
+) => {
+  const frameDt = Math.min(dt, PHYSICS.maxFrameTime)
+  state.accumulator = Math.min(state.accumulator + frameDt, PHYSICS.maxFrameTime)
+  let steps = 0
+  let scored = false
+
+  while (state.accumulator >= PHYSICS.fixedStep && steps < PHYSICS.maxSubSteps) {
+    const result = stepPhysics(
+      state,
+      PHYSICS.fixedStep,
+      width,
+      height,
+      segments,
+      now
+    )
+    state.accumulator -= PHYSICS.fixedStep
+    steps += 1
+    if (result === 'score') {
+      scored = true
+      state.accumulator = 0
+      break
+    }
+  }
+
+  if (steps >= PHYSICS.maxSubSteps) {
+    state.accumulator = 0
+  }
+
+  return scored ? 'score' : 'move'
 }
 
 const drawGame = (
@@ -487,8 +632,9 @@ export const PoseStage = () => {
           const now = performance.now()
           if (!gameRef.current) {
             const state: GameState = {
-              puck: { x: width / 2, y: height / 2, vx: 0, vy: 0 },
+              puck: { x: width / 2, y: height / 2, vx: 0, vy: 0, spin: 0 },
               lastHitAt: 0,
+              accumulator: 0,
               score: { left: 0, right: 0 },
             }
             resetPuck(state, width, height)
@@ -503,6 +649,7 @@ export const PoseStage = () => {
             const segments = getHandSegments(
               poses,
               width,
+              height,
               now,
               handHistoryRef.current
             )

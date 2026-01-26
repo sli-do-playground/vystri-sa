@@ -22,48 +22,51 @@ export const EyesDebugPanel = () => {
   const { actions, state } = useEyes()
 
   return (
-    <div className="debug-panel">
-      <div className="debug-panel__title">Sample controls</div>
-      <div className="debug-panel__row">
-        {MOODS.map((mood) => (
+    <div className="debug-panel-drawer">
+      <div className="debug-panel__handle">Controls</div>
+      <div className="debug-panel">
+        <div className="debug-panel__title">Sample controls</div>
+        <div className="debug-panel__row">
+          {MOODS.map((mood) => (
+            <button
+              key={mood}
+              type="button"
+              className={mood === state.mood ? 'is-active' : ''}
+              onClick={() => actions.setMood(mood)}
+            >
+              {mood}
+            </button>
+          ))}
+        </div>
+        <div className="debug-panel__row">
+          {targets.map((target) => (
+            <button
+              key={target.label}
+              type="button"
+              onClick={() => actions.focus(target.point)}
+            >
+              {target.label}
+            </button>
+          ))}
           <button
-            key={mood}
             type="button"
-            className={mood === state.mood ? 'is-active' : ''}
-            onClick={() => actions.setMood(mood)}
+            onClick={() => actions.focus({ x: Math.random(), y: Math.random() })}
           >
-            {mood}
+            Random
           </button>
-        ))}
-      </div>
-      <div className="debug-panel__row">
-        {targets.map((target) => (
-          <button
-            key={target.label}
-            type="button"
-            onClick={() => actions.focus(target.point)}
-          >
-            {target.label}
+        </div>
+        <div className="debug-panel__row">
+          {phrases.map((text) => (
+            <button key={text} type="button" onClick={() => actions.speak(text)}>
+              "{text}"
+            </button>
+          ))}
+        </div>
+        <div className="debug-panel__row">
+          <button type="button" onClick={() => actions.reset()}>
+            Reset
           </button>
-        ))}
-        <button
-          type="button"
-          onClick={() => actions.focus({ x: Math.random(), y: Math.random() })}
-        >
-          Random
-        </button>
-      </div>
-      <div className="debug-panel__row">
-        {phrases.map((text) => (
-          <button key={text} type="button" onClick={() => actions.speak(text)}>
-            "{text}"
-          </button>
-        ))}
-      </div>
-      <div className="debug-panel__row">
-        <button type="button" onClick={() => actions.reset()}>
-          Reset
-        </button>
+        </div>
       </div>
     </div>
   )
