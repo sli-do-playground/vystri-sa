@@ -2,14 +2,10 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 const resolveBase = (command: 'build' | 'serve') => {
-  const repo = process.env.GITHUB_REPOSITORY?.split('/')[1] ?? ''
-  const isUserSite = repo.endsWith('.github.io')
-
-  if (command === 'build' && process.env.GITHUB_ACTIONS && repo) {
-    return isUserSite ? '/' : `/${repo}/`
+  if (command === 'serve') {
+    return '/'
   }
-
-  return '/'
+  return process.env.VITE_BASE ?? '/'
 }
 
 // https://vite.dev/config/
