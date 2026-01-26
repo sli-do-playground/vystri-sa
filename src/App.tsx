@@ -122,6 +122,7 @@ function AppContent() {
       <EyesReactor />
       <Frame
         trackedPeople={trackedPeople}
+        useTrackedEyes={stageMode !== 'camera'}
         menu={
           <div className="frame__menu-inner" role="navigation" aria-label="Apps">
             <span className="frame__menu-label">Apps</span>
