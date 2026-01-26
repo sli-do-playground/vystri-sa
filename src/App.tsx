@@ -5,7 +5,7 @@ import { Frame, Stage } from './features/frame'
 import { CameraDetection } from './features/camera'
 import { usePersonTracking } from './features/camera/usePersonTracking'
 import { PoseStage } from './features/pose'
-import { PostureStage } from './features/posture'
+import { PostureStage, PostureSideStage } from './features/posture'
 
 const getControlsMode = () => {
   if (typeof window === 'undefined') {
@@ -28,6 +28,9 @@ const getStageMode = () => {
   const params = new URLSearchParams(window.location.search)
   if (params.get('app') === 'pose' || params.has('pose')) {
     return 'pose'
+  }
+  if (params.get('app') === 'posture-side' || params.has('posture-side')) {
+    return 'posture-side'
   }
   if (params.get('app') === 'posture' || params.has('posture')) {
     return 'posture'
@@ -55,6 +58,8 @@ function AppContent() {
         <Stage>
           {stageMode === 'pose' ? (
             <PoseStage />
+          ) : stageMode === 'posture-side' ? (
+            <PostureSideStage />
           ) : stageMode === 'posture' ? (
             <PostureStage />
           ) : stageMode === 'default' ? (
