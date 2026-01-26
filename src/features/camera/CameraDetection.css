@@ -1,0 +1,62 @@
+.camera-detection {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.camera-detection__loading,
+.camera-detection__error,
+.camera-detection__count {
+  position: absolute;
+  top: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 12px 24px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 10;
+}
+
+.camera-detection__loading {
+  background-color: rgba(59, 130, 246, 0.9);
+  color: white;
+}
+
+.camera-detection__error {
+  background-color: rgba(239, 68, 68, 0.9);
+  color: white;
+}
+
+.camera-detection__count {
+  background-color: rgba(34, 197, 94, 0.9);
+  color: white;
+}
+
+.camera-detection__container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.camera-detection__video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.camera-detection__canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}

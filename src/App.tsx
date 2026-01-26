@@ -1,6 +1,9 @@
 import './App.css'
-import { EyesDebugPanel, EyesProvider } from './features/eyes'
+import { EyesDebugPanel, EyesProvider, useEyes } from './features/eyes'
 import { Frame, Stage } from './features/frame'
+import { CameraDetection } from './features/camera'
+import { usePersonTracking } from './features/camera/usePersonTracking'
+import { useEffect } from 'react'
 
 const getControlsMode = () => {
   if (typeof window === 'undefined') {
@@ -9,32 +12,44 @@ const getControlsMode = () => {
   return !new URLSearchParams(window.location.search).has('no-controls')
 }
 
-function App() {
+/**
+ * Main application content component.
+ * Integrates camera person detection with animated eyes tracking.
+ *
+ * Flow:
+ * 1. CameraDetection captures video and detects people with COCO-SSD
+ * 2. usePersonTracking calculates optimal tracking point from detections
+ * 3. Eyes track the calculated point automatically
+ * 4. Falls back to auto mode when no people detected
+ */
+function AppContent() {
   const showControls = getControlsMode()
+  const { actions } = useEyes()
+  const [trackingResult, handleDetection] = usePersonTracking()
+
+  // Update eyes tracking when people are detected
+  useEffect(() => {
+    if (trackingResult.isTracking && trackingResult.trackingPoint) {
+      actions.track(trackingResult.trackingPoint)
+    }
+  }, [trackingResult.isTracking, trackingResult.trackingPoint, actions])
 
   return (
+    <div className="app">
+      <Frame>
+        <Stage>
+          <CameraDetection onDetection={handleDetection} />
+        </Stage>
+      </Frame>
+      {showControls ? <EyesDebugPanel /> : null}
+    </div>
+  )
+}
+
+function App() {
+  return (
     <EyesProvider>
-      <div className="app">
-        <Frame>
-          <Stage>
-            <div className="stage__placeholder">
-              <span className="stage__eyebrow">meeting room stage</span>
-              <h1 className="stage__title">Drop the main content here</h1>
-              <p className="stage__subtitle">
-                Slides, video, or live meeting visuals should render inside this
-                area. The frame and eyes stay around it.
-              </p>
-              <div className="stage__callout">
-                <div>Replace this block with your real content.</div>
-                <div>
-                  Call <code>eyesBus.emit()</code> when vision events happen.
-                </div>
-              </div>
-            </div>
-          </Stage>
-        </Frame>
-        {showControls ? <EyesDebugPanel /> : null}
-      </div>
+      <AppContent />
     </EyesProvider>
   )
 }

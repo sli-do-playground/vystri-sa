@@ -24,6 +24,9 @@ export const EyesDebugPanel = () => {
   return (
     <div className="debug-panel">
       <div className="debug-panel__title">Sample controls</div>
+      <div className="debug-panel__status">
+        Mode: {state.auto ? '🤖 Auto' : '🎯 Tracking'}
+      </div>
       <div className="debug-panel__row">
         {MOODS.map((mood) => (
           <button
