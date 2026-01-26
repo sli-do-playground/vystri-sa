@@ -8,6 +8,7 @@ Structured so multiple teammates can work in parallel without collisions.
 - Run: `npm install` then `npm run dev`
 - The stage is intentionally blank; drop content inside the frame later.
 - Use the on-screen controls to test moods, gaze, and events.
+- Game modes: Air Hockey and Mirror Match (use the Apps menu or `?app=mirror-match`).
 
 ## For agents
 - Read `AGENTS.md` first; it is the single source of truth.
