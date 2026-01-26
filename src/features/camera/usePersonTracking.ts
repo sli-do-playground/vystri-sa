@@ -1,90 +1,44 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type { DetectionData } from './types'
-import type { EyesPoint } from '../eyes/types'
-
-interface TrackingResult {
-  trackingPoint: EyesPoint | null
-  peopleCount: number
-  isTracking: boolean
-}
+import type { DetectionData, TrackedPerson } from './types'
+import { usePersonIdentity } from './usePersonIdentity'
 
 /**
- * Calculates the optimal tracking point from detected people.
- * Uses center of mass when multiple people are detected,
- * or tracks the single person if only one is present.
+ * Tracks multiple people with stable IDs and colors.
+ * Returns an array of TrackedPerson objects, each with a unique color.
  */
 export const usePersonTracking = (): [
-  TrackingResult,
+  TrackedPerson[],
   (data: DetectionData) => void
 ] => {
-  const [result, setResult] = useState<TrackingResult>({
-    trackingPoint: null,
-    peopleCount: 0,
-    isTracking: false,
-  })
-
+  const [trackedPeople, setTrackedPeople] = useState<TrackedPerson[]>([])
   const lastUpdateRef = useRef<number>(0)
-  const smoothingRef = useRef<EyesPoint | null>(null)
+  const { updateTracking } = usePersonIdentity()
 
   const handleDetection = useCallback((data: DetectionData) => {
     const now = Date.now()
     lastUpdateRef.current = now
 
     if (data.people.length === 0) {
-      setResult({
-        trackingPoint: null,
-        peopleCount: 0,
-        isTracking: false,
-      })
-      smoothingRef.current = null
+      setTrackedPeople([])
       return
     }
 
-    // Calculate center of mass of all detected people
-    const centerOfMass = data.people.reduce(
-      (acc, person) => ({
-        x: acc.x + person.center.x / data.people.length,
-        y: acc.y + person.center.y / data.people.length,
-      }),
-      { x: 0, y: 0 }
-    )
-
-    // Apply smoothing for natural movement
-    if (smoothingRef.current) {
-      const smoothingFactor = 0.3 // Lower = smoother but more lag
-      centerOfMass.x =
-        smoothingRef.current.x +
-        (centerOfMass.x - smoothingRef.current.x) * smoothingFactor
-      centerOfMass.y =
-        smoothingRef.current.y +
-        (centerOfMass.y - smoothingRef.current.y) * smoothingFactor
-    }
-
-    smoothingRef.current = centerOfMass
-
-    setResult({
-      trackingPoint: centerOfMass,
-      peopleCount: data.people.length,
-      isTracking: true,
-    })
-  }, [])
+    // Update tracking with new detections
+    const updated = updateTracking(data.people)
+    setTrackedPeople(updated)
+  }, [updateTracking])
 
   // Reset tracking if no updates for 2 seconds
   useEffect(() => {
     const interval = setInterval(() => {
       const timeSinceLastUpdate = Date.now() - lastUpdateRef.current
-      if (timeSinceLastUpdate > 2000 && result.isTracking) {
-        setResult({
-          trackingPoint: null,
-          peopleCount: 0,
-          isTracking: false,
-        })
-        smoothingRef.current = null
+      if (timeSinceLastUpdate > 2000 && trackedPeople.length > 0) {
+        setTrackedPeople([])
       }
     }, 500)
 
     return () => clearInterval(interval)
-  }, [result.isTracking])
+  }, [trackedPeople.length])
 
-  return [result, handleDetection]
+  return [trackedPeople, handleDetection]
 }

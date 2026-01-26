@@ -15,3 +15,22 @@ export interface DetectionData {
     height: number
   }
 }
+
+export interface TrackedPerson {
+  id: number
+  detection: PersonDetection
+  color: string
+  lastSeen: number
+}
+
+// 8-color palette for person identification
+export const PERSON_COLORS = [
+  '#FF6B6B', // coral
+  '#4ECDC4', // turquoise
+  '#FFD93D', // gold
+  '#6BCB77', // mint
+  '#A78BFA', // purple
+  '#FB923C', // orange
+  '#F472B6', // pink
+  '#2DD4BF', // teal
+] as const

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import * as cocoSsd from '@tensorflow-models/coco-ssd'
 import '@tensorflow/tfjs'
 import './CameraDetection.css'
-import type { DetectionData } from './types'
+import type { DetectionData, TrackedPerson } from './types'
+import { BoundingBoxOverlay } from './BoundingBoxOverlay'
 
 interface Detection {
   bbox: [number, number, number, number]
@@ -12,16 +13,16 @@ interface Detection {
 
 interface CameraDetectionProps {
   onDetection?: (data: DetectionData) => void
+  trackedPeople: TrackedPerson[]
 }
 
-export const CameraDetection = ({ onDetection }: CameraDetectionProps) => {
+export const CameraDetection = ({ onDetection, trackedPeople }: CameraDetectionProps) => {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const canvasRef = useRef<HTMLCanvasElement>(null)
   const [model, setModel] = useState<cocoSsd.ObjectDetection | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [detectionCount, setDetectionCount] = useState(0)
-  const animationFrameRef = useRef<number>()
+  const [videoSize, setVideoSize] = useState({ width: 0, height: 0 })
+  const animationFrameRef = useRef<number | undefined>(undefined)
 
   useEffect(() => {
     let stream: MediaStream | null = null
@@ -67,37 +68,29 @@ export const CameraDetection = ({ onDetection }: CameraDetectionProps) => {
   }, [])
 
   useEffect(() => {
-    if (!model || !videoRef.current || !canvasRef.current) {
+    if (!model || !videoRef.current) {
       return
     }
 
     const detectFrame = async () => {
       const video = videoRef.current
-      const canvas = canvasRef.current
 
-      if (!video || !canvas || video.readyState !== 4) {
+      if (!video || video.readyState !== 4) {
         animationFrameRef.current = requestAnimationFrame(detectFrame)
         return
       }
 
-      const ctx = canvas.getContext('2d')
-      if (!ctx) {
-        return
+      // Update video size when it changes
+      if (video.videoWidth !== videoSize.width || video.videoHeight !== videoSize.height) {
+        setVideoSize({ width: video.videoWidth, height: video.videoHeight })
       }
-
-      canvas.width = video.videoWidth
-      canvas.height = video.videoHeight
 
       try {
         const predictions = await model.detect(video)
 
-        ctx.clearRect(0, 0, canvas.width, canvas.height)
-
         const personDetections = predictions.filter(
           pred => pred.class === 'person'
         ) as Detection[]
-
-        setDetectionCount(personDetections.length)
 
         // Convert to PersonDetection format with normalized coordinates
         const detectionData: DetectionData = {
@@ -107,15 +100,15 @@ export const CameraDetection = ({ onDetection }: CameraDetectionProps) => {
               bbox: det.bbox,
               score: det.score,
               center: {
-                x: (x + width / 2) / canvas.width,
-                y: (y + height / 2) / canvas.height,
+                x: (x + width / 2) / video.videoWidth,
+                y: (y + height / 2) / video.videoHeight,
               },
             }
           }),
           timestamp: Date.now(),
           videoSize: {
-            width: canvas.width,
-            height: canvas.height,
+            width: video.videoWidth,
+            height: video.videoHeight,
           },
         }
 
@@ -123,32 +116,6 @@ export const CameraDetection = ({ onDetection }: CameraDetectionProps) => {
         if (onDetection) {
           onDetection(detectionData)
         }
-
-        personDetections.forEach((detection) => {
-          const [x, y, width, height] = detection.bbox
-
-          ctx.strokeStyle = '#00FF00'
-          ctx.lineWidth = 3
-          ctx.strokeRect(x, y, width, height)
-
-          ctx.fillStyle = '#00FF00'
-          ctx.font = '16px Arial'
-          ctx.fillRect(x, y - 25, 180, 25)
-
-          ctx.fillStyle = '#000000'
-          ctx.fillText(
-            `Person (${Math.round(detection.score * 100)}%)`,
-            x + 5,
-            y - 7
-          )
-
-          ctx.fillStyle = '#00FF00'
-          ctx.fillText(
-            `X: ${Math.round(x)}, Y: ${Math.round(y)}`,
-            x + 5,
-            y + 20
-          )
-        })
       } catch (err) {
         console.error('Detection error:', err)
       }
@@ -163,7 +130,7 @@ export const CameraDetection = ({ onDetection }: CameraDetectionProps) => {
         cancelAnimationFrame(animationFrameRef.current)
       }
     }
-  }, [model, onDetection])
+  }, [model, onDetection, videoSize])
 
   return (
     <div className="camera-detection">
@@ -179,8 +146,8 @@ export const CameraDetection = ({ onDetection }: CameraDetectionProps) => {
       )}
       {!isLoading && !error && (
         <div className="camera-detection__count">
-          {detectionCount > 0 ? (
-            <>👁️ Tracking {detectionCount} {detectionCount === 1 ? 'person' : 'people'}</>
+          {trackedPeople.length > 0 ? (
+            <>👁️ Tracking {trackedPeople.length} {trackedPeople.length === 1 ? 'person' : 'people'}</>
           ) : (
             <>👀 No people detected</>
           )}
@@ -194,10 +161,9 @@ export const CameraDetection = ({ onDetection }: CameraDetectionProps) => {
           muted
           className="camera-detection__video"
         />
-        <canvas
-          ref={canvasRef}
-          className="camera-detection__canvas"
-        />
+        {videoSize.width > 0 && (
+          <BoundingBoxOverlay trackedPeople={trackedPeople} videoSize={videoSize} />
+        )}
       </div>
     </div>
   )
