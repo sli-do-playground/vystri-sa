@@ -14,16 +14,17 @@ const getControlsMode = () => {
 
 const getStageMode = () => {
   if (typeof window === 'undefined') {
-    return 'default'
+    return 'camera'
   }
   const params = new URLSearchParams(window.location.search)
   if (params.get('app') === 'pose' || params.has('pose')) {
     return 'pose'
   }
-  if (params.get('app') === 'camera' || params.has('camera')) {
-    return 'camera'
+  if (params.get('app') === 'default' || params.has('default')) {
+    return 'default'
   }
-  return 'default'
+  // Camera is the default mode
+  return 'camera'
 }
 
 /**
@@ -38,13 +39,11 @@ function AppContent() {
   return (
     <div className="app">
       <EyesReactor />
-      <Frame trackedPeople={stageMode === 'camera' ? trackedPeople : []}>
+      <Frame trackedPeople={trackedPeople}>
         <Stage>
           {stageMode === 'pose' ? (
             <PoseStage />
-          ) : stageMode === 'camera' ? (
-            <CameraDetection onDetection={handleDetection} trackedPeople={trackedPeople} />
-          ) : (
+          ) : stageMode === 'default' ? (
             <div className="stage__placeholder">
               <span className="stage__eyebrow">meeting room stage</span>
               <h1 className="stage__title">Drop the main content here</h1>
@@ -60,11 +59,13 @@ function AppContent() {
                 </div>
               </div>
             </div>
+          ) : (
+            <CameraDetection onDetection={handleDetection} trackedPeople={trackedPeople} />
           )}
         </Stage>
       </Frame>
       {showControls ? (
-        <EyesDebugPanel trackedPeople={stageMode === 'camera' ? trackedPeople : []} />
+        <EyesDebugPanel trackedPeople={trackedPeople} />
       ) : null}
     </div>
   )
