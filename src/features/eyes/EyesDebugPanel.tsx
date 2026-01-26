@@ -80,218 +80,224 @@ export const EyesDebugPanel = () => {
   const timeline = sceneSnapshot.history.slice(-8).reverse()
 
   return (
-    <div className="debug-panel">
-      <div className="debug-panel__title">Sample controls</div>
-      <div className="debug-panel__section">
-        <div className="debug-panel__label">Eyes state</div>
-        <div className="debug-panel__state">
-          <div>
-            <span>Mood:</span>
-            <strong>{state.mood}</strong>
-          </div>
-          <div>
-            <span>Auto:</span>
-            <strong>{state.auto ? 'on' : 'off'}</strong>
-          </div>
-          <div>
-            <span>Track:</span>
-            <strong>{formatPoint(state.track)}</strong>
-          </div>
-          <div>
-            <span>Look:</span>
-            <strong>{formatPoint(state.lookAt)}</strong>
-          </div>
-          <div>
-            <span>Speech:</span>
-            <strong>{state.speech?.text ?? 'none'}</strong>
+    <div className="debug-panel-drawer">
+      <div className="debug-panel__handle">Controls</div>
+      <div className="debug-panel">
+        <div className="debug-panel__title">Sample controls</div>
+        <div className="debug-panel__section">
+          <div className="debug-panel__label">Eyes state</div>
+          <div className="debug-panel__state">
+            <div>
+              <span>Mood:</span>
+              <strong>{state.mood}</strong>
+            </div>
+            <div>
+              <span>Auto:</span>
+              <strong>{state.auto ? 'on' : 'off'}</strong>
+            </div>
+            <div>
+              <span>Track:</span>
+              <strong>{formatPoint(state.track)}</strong>
+            </div>
+            <div>
+              <span>Look:</span>
+              <strong>{formatPoint(state.lookAt)}</strong>
+            </div>
+            <div>
+              <span>Speech:</span>
+              <strong>{state.speech?.text ?? 'none'}</strong>
+            </div>
           </div>
         </div>
-      </div>
-      <div className="debug-panel__row">
-        {MOODS.map((mood) => (
+        <div className="debug-panel__row">
+          {MOODS.map((mood) => (
+            <button
+              key={mood}
+              type="button"
+              className={mood === state.mood ? 'is-active' : ''}
+              onClick={() => actions.setMood(mood)}
+            >
+              {mood}
+            </button>
+          ))}
           <button
-            key={mood}
             type="button"
-            className={mood === state.mood ? 'is-active' : ''}
-            onClick={() => actions.setMood(mood)}
+            onClick={() => actions.focus({ x: Math.random(), y: Math.random() })}
           >
-            {mood}
+            Random
           </button>
-        ))}
-      </div>
-      <div className="debug-panel__row">
-        {targets.map((target) => (
-          <button
-            key={target.label}
-            type="button"
-            onClick={() => actions.focus(target.point)}
-          >
-            {target.label}
-          </button>
-        ))}
-        <button
-          type="button"
-          onClick={() => actions.focus({ x: Math.random(), y: Math.random() })}
-        >
-          Random
-        </button>
-      </div>
-      <div className="debug-panel__row">
-        {phrases.map((text) => (
-          <button key={text} type="button" onClick={() => actions.speak(text)}>
-            "{text}"
-          </button>
-        ))}
-      </div>
-      <div className="debug-panel__section">
-        <div className="debug-panel__label">Inspect</div>
-        <div className="debug-panel__inspect">
-          <div className="debug-panel__inspect-item">
-            <div className="debug-panel__inspect-line">
-              <span>Active scene</span>
-              <strong>{activeScene?.scene ?? 'none'}</strong>
-              {activeScene ? (
-                <span>{formatDuration(timeRemaining)} left</span>
-              ) : null}
+        </div>
+        <div className="debug-panel__row">
+          {targets.map((target) => (
+            <button
+              key={target.label}
+              type="button"
+              onClick={() => actions.focus(target.point)}
+            >
+              {target.label}
+            </button>
+          ))}
+        </div>
+        <div className="debug-panel__row">
+          {phrases.map((text) => (
+            <button key={text} type="button" onClick={() => actions.speak(text)}>
+              "{text}"
+            </button>
+          ))}
+        </div>
+        <div className="debug-panel__section">
+          <div className="debug-panel__label">Inspect</div>
+          <div className="debug-panel__inspect">
+            <div className="debug-panel__inspect-item">
+              <div className="debug-panel__inspect-line">
+                <span>Active scene</span>
+                <strong>{activeScene?.scene ?? 'none'}</strong>
+                {activeScene ? (
+                  <span>{formatDuration(timeRemaining)} left</span>
+                ) : null}
+              </div>
+              <pre className="debug-panel__code">
+                {formatJson(activeScene?.payload)}
+              </pre>
             </div>
-            <pre className="debug-panel__code">
-              {formatJson(activeScene?.payload)}
-            </pre>
-          </div>
-          <div className="debug-panel__inspect-item">
-            <div className="debug-panel__inspect-line">
-              <span>Last event</span>
-              <strong>{lastEvent?.type ?? 'none'}</strong>
+            <div className="debug-panel__inspect-item">
+              <div className="debug-panel__inspect-line">
+                <span>Last event</span>
+                <strong>{lastEvent?.type ?? 'none'}</strong>
+              </div>
+              <pre className="debug-panel__code">{formatJson(lastEvent)}</pre>
             </div>
-            <pre className="debug-panel__code">{formatJson(lastEvent)}</pre>
           </div>
         </div>
-      </div>
-      <div className="debug-panel__section">
-        <div className="debug-panel__label">Scene timeline</div>
-        <div className="debug-panel__timeline">
-          {timeline.length === 0 ? (
-            <div className="debug-panel__empty">No scene activity yet.</div>
-          ) : (
-            timeline.map((record) => {
-              const durationMs = (record.endAt ?? now) - record.startAt
-              const statusLabel = record.reason
-                ? `${record.status}:${record.reason}`
-                : record.status
+        <div className="debug-panel__section">
+          <div className="debug-panel__label">Scene timeline</div>
+          <div className="debug-panel__timeline">
+            {timeline.length === 0 ? (
+              <div className="debug-panel__empty">No scene activity yet.</div>
+            ) : (
+              timeline.map((record) => {
+                const durationMs = (record.endAt ?? now) - record.startAt
+                const statusLabel = record.reason
+                  ? `${record.status}:${record.reason}`
+                  : record.status
 
-              return (
-                <div
-                  key={record.id}
-                  className={`debug-panel__timeline-item is-${record.status}`}
-                >
-                  <span>{formatTime(record.startAt)}</span>
-                  <span>{record.scene}</span>
-                  <span>{statusLabel}</span>
-                  <span>{formatDuration(durationMs)}</span>
-                </div>
-              )
-            })
-          )}
-        </div>
-      </div>
-      <div className="debug-panel__section">
-        <div className="debug-panel__label">Simulate vision</div>
-        <div className="debug-panel__row">
-          <button
-            type="button"
-            onClick={() =>
-              emitEvent({
-                type: 'posture.bad',
-                point: { x: 0.25, y: 0.6 },
-                severity: 0.8,
+                return (
+                  <div
+                    key={record.id}
+                    className={`debug-panel__timeline-item is-${record.status}`}
+                  >
+                    <span>{formatTime(record.startAt)}</span>
+                    <span>{record.scene}</span>
+                    <span>{statusLabel}</span>
+                    <span>{formatDuration(durationMs)}</span>
+                  </div>
+                )
               })
-            }
-          >
-            Posture bad
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              emitEvent({ type: 'posture.good', point: { x: 0.5, y: 0.4 } })
-            }
-          >
-            Posture good
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              emitEvent({
-                type: 'movement.activity',
-                point: { x: 0.8, y: 0.25 },
-                intensity: 0.6,
-              })
-            }
-          >
-            Movement activity
-          </button>
+            )}
+          </div>
+        </div>
+        <div className="debug-panel__section">
+          <div className="debug-panel__label">Simulate vision</div>
+          <div className="debug-panel__row">
+            <button
+              type="button"
+              onClick={() =>
+                emitEvent({
+                  type: 'posture.bad',
+                  point: { x: 0.25, y: 0.6 },
+                  severity: 0.8,
+                })
+              }
+            >
+              Posture bad
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                emitEvent({ type: 'posture.good', point: { x: 0.5, y: 0.4 } })
+              }
+            >
+              Posture good
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                emitEvent({
+                  type: 'movement.activity',
+                  point: { x: 0.8, y: 0.25 },
+                  intensity: 0.6,
+                })
+              }
+            >
+              Movement activity
+            </button>
+          </div>
+          <div className="debug-panel__row">
+            <button
+              type="button"
+              onClick={() =>
+                emitEvent({ type: 'movement.exit', point: { x: 0.9, y: 0.8 } })
+              }
+            >
+              Movement exit
+            </button>
+            <button
+              type="button"
+              onClick={() => emitEvent({ type: 'cleanup.needed' })}
+            >
+              Cleanup needed
+            </button>
+            <button
+              type="button"
+              onClick={() => emitEvent({ type: 'cleanup.ok' })}
+            >
+              Cleanup ok
+            </button>
+          </div>
+        </div>
+        <div className="debug-panel__section">
+          <div className="debug-panel__label">Debug log</div>
+          <div className="debug-panel__log">
+            {logs.length === 0 ? (
+              <div className="debug-panel__empty">No logs yet.</div>
+            ) : (
+              logs
+                .slice()
+                .reverse()
+                .map((entry) => (
+                  <div
+                    key={entry.id}
+                    className={`debug-panel__log-item is-${entry.level}`}
+                  >
+                    <span>{formatTime(entry.at)}</span>
+                    <span>{entry.source}</span>
+                    <span>{entry.message}</span>
+                  </div>
+                ))
+            )}
+          </div>
+          <div className="debug-panel__row">
+            <button type="button" onClick={() => logStore.clear()}>
+              Clear logs
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                emitEvent({
+                  type: 'debug.note',
+                  message: 'Manual note from debug panel',
+                })
+              }
+            >
+              Add note
+            </button>
+          </div>
         </div>
         <div className="debug-panel__row">
-          <button
-            type="button"
-            onClick={() =>
-              emitEvent({ type: 'movement.exit', point: { x: 0.9, y: 0.8 } })
-            }
-          >
-            Movement exit
-          </button>
-          <button
-            type="button"
-            onClick={() => emitEvent({ type: 'cleanup.needed' })}
-          >
-            Cleanup needed
-          </button>
-          <button type="button" onClick={() => emitEvent({ type: 'cleanup.ok' })}>
-            Cleanup ok
+          <button type="button" onClick={() => actions.reset()}>
+            Reset
           </button>
         </div>
-      </div>
-      <div className="debug-panel__section">
-        <div className="debug-panel__label">Debug log</div>
-        <div className="debug-panel__log">
-          {logs.length === 0 ? (
-            <div className="debug-panel__empty">No logs yet.</div>
-          ) : (
-            logs
-              .slice()
-              .reverse()
-              .map((entry) => (
-                <div
-                  key={entry.id}
-                  className={`debug-panel__log-item is-${entry.level}`}
-                >
-                  <span>{formatTime(entry.at)}</span>
-                  <span>{entry.source}</span>
-                  <span>{entry.message}</span>
-                </div>
-              ))
-          )}
-        </div>
-        <div className="debug-panel__row">
-          <button type="button" onClick={() => logStore.clear()}>
-            Clear logs
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              emitEvent({
-                type: 'debug.note',
-                message: 'Manual note from debug panel',
-              })
-            }
-          >
-            Add note
-          </button>
-        </div>
-      </div>
-      <div className="debug-panel__row">
-        <button type="button" onClick={() => actions.reset()}>
-          Reset
-        </button>
       </div>
     </div>
   )
