@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import * as cocoSsd from '@tensorflow-models/coco-ssd'
+import type { DetectedObject } from '@tensorflow-models/coco-ssd'
 import * as tf from '@tensorflow/tfjs'
 import './CameraDetection.css'
 import type { DetectionData, TrackedPerson } from './types'
@@ -87,10 +88,10 @@ export const CameraDetection = ({ onDetection, trackedPeople }: CameraDetectionP
       }
 
       try {
-        const predictions: cocoSsd.DetectedObject[] = await model.detect(video)
+        const predictions: DetectedObject[] = await model.detect(video)
 
         const personDetections = predictions.filter(
-          (pred): pred is cocoSsd.DetectedObject => pred.class === 'person'
+          (pred): pred is DetectedObject => pred.class === 'person'
         )
 
         // Convert to PersonDetection format with normalized coordinates
