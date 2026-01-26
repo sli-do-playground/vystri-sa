@@ -5,6 +5,7 @@ import { Frame, Stage } from './features/frame'
 import { CameraDetection } from './features/camera'
 import { usePersonTracking } from './features/camera/usePersonTracking'
 import { PoseStage } from './features/pose'
+import { PostureStage } from './features/posture'
 
 const getControlsMode = () => {
   if (typeof window === 'undefined') {
@@ -27,6 +28,9 @@ const getStageMode = () => {
   const params = new URLSearchParams(window.location.search)
   if (params.get('app') === 'pose' || params.has('pose')) {
     return 'pose'
+  }
+  if (params.get('app') === 'posture' || params.has('posture')) {
+    return 'posture'
   }
   if (params.get('app') === 'default' || params.has('default')) {
     return 'default'
@@ -51,6 +55,8 @@ function AppContent() {
         <Stage>
           {stageMode === 'pose' ? (
             <PoseStage />
+          ) : stageMode === 'posture' ? (
+            <PostureStage />
           ) : stageMode === 'default' ? (
             <div className="stage__placeholder">
               <span className="stage__eyebrow">meeting room stage</span>
