@@ -2,6 +2,7 @@ import './App.css'
 import { EyesDebugPanel, EyesProvider } from './features/eyes'
 import { Frame, Stage } from './features/frame'
 import { PoseStage } from './features/pose'
+import { PostureStage } from './features/posture'
 
 const getControlsMode = () => {
   if (typeof window === 'undefined') {
@@ -15,7 +16,10 @@ const getStageMode = () => {
     return 'default'
   }
   const params = new URLSearchParams(window.location.search)
-  return params.get('app') === 'pose' || params.has('pose') ? 'pose' : 'default'
+  const app = params.get('app')
+  if (app === 'pose' || params.has('pose')) return 'pose'
+  if (app === 'posture' || params.has('posture')) return 'posture'
+  return 'default'
 }
 
 function App() {
@@ -29,6 +33,8 @@ function App() {
           <Stage>
             {stageMode === 'pose' ? (
               <PoseStage />
+            ) : stageMode === 'posture' ? (
+              <PostureStage />
             ) : (
               <div className="stage__placeholder">
                 <span className="stage__eyebrow">meeting room stage</span>
